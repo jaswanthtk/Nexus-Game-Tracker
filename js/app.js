@@ -142,7 +142,7 @@ const renderKanban = () => {
   if (!lanes.played) return; // Not on library page
 
   Object.values(lanes).forEach(lane => {
-    if (lane) lane.innerHTML = '';
+    if (lane) lane.querySelectorAll('.kanban-card').forEach(cardEl => cardEl.remove());
   });
 
   const counts = { played: 0, backlog: 0, upcoming: 0 };
@@ -177,19 +177,20 @@ const setupDragDrop = () => {
       lane.style.background = 'rgba(0, 229, 255, 0.05)';
     });
     lane.addEventListener('dragleave', () => {
-      lane.style.borderColor = 'var(--border-subtle)';
-      lane.style.background = 'transparent';
+      lane.style.borderColor = '';
+      lane.style.background = '';
     });
     lane.addEventListener('drop', (e) => {
       e.preventDefault();
-      lane.style.borderColor = 'var(--border-subtle)';
-      lane.style.background = 'transparent';
+      lane.style.borderColor = '';
+      lane.style.background = '';
       
       if (!draggedGameId) return;
-      const newStatus = lane.id.replace('lane-', '');
+      const laneContainer = lane.querySelector('[data-lane]') || lane;
+      const newStatus = laneContainer.dataset.lane || laneContainer.id.replace('lane-', '');
       const game = games.find(g => g.id === draggedGameId);
       
-      if (game && game.status !== newStatus) {
+      if (game && ['played', 'backlog', 'upcoming'].includes(newStatus) && game.status !== newStatus) {
         game.status = newStatus;
         saveToStorage();
         renderKanban();
@@ -201,7 +202,7 @@ const setupDragDrop = () => {
 // ==========================================
 // Core Library Methods
 // ==========================================
-window.addToLibrary = (title, cover, rawgId) => {
+window.addToLibrary = (title, cover, rawgId, genre = 'Other', platform = 'PC', year = null) => {
   if (games.some(g => String(g.rawgId) === String(rawgId) || g.title.toLowerCase() === title.toLowerCase())) {
     showToast(`"${title}" is already in your library.`, true);
     return;
@@ -211,11 +212,11 @@ window.addToLibrary = (title, cover, rawgId) => {
     id: generateId(),
     rawgId: String(rawgId),
     title,
-    platform: 'PC',
-    genre: 'Unknown',
+    platform: platform || 'PC',
+    genre: genre || 'Other',
     status: 'upcoming',
     rating: null,
-    year: null,
+    year: year || null,
     hours: null,
     cover: cover || null,
     notes: '',
@@ -235,7 +236,7 @@ const renderApiGamesGrid = (containerId, results) => {
   if (!grid) return;
   
   if (!results || !results.length) {
-    grid.innerHTML = '<p class="text-muted text-center py-5">No telemetry found matching criteria.</p>';
+    grid.innerHTML = '<p class="text-muted text-center py-5 col-span-full">No telemetry found matching criteria.</p>';
     return;
   }
 
@@ -251,9 +252,6 @@ const renderApiGamesGrid = (containerId, results) => {
     const genreText = game.genres && game.genres.length > 0 ? game.genres[0].name : 'Action';
     const platText = game.platforms && game.platforms.length > 0 ? game.platforms[0].platform.name : 'PC';
     const released = game.released ? game.released.split('-')[0] : 'N/A';
-    
-    const safeTitle = escapeHtml(game.name).replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    const safeCover = escapeHtml(coverUrl).replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
     card.innerHTML = `
       <div class="relative w-full pt-[130%] overflow-hidden">
@@ -267,11 +265,14 @@ const renderApiGamesGrid = (containerId, results) => {
           <span class="flex items-center text-amber-400 text-sm font-bold bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20"><i data-lucide="star" class="w-4 h-4 mr-1 fill-amber-400/20"></i>${ratingHtml}</span>
           <span class="text-zinc-500 text-sm font-mono">${released}</span>
         </div>
-        <button class="w-full bg-zinc-800 hover:bg-brand-500 text-zinc-300 hover:text-zinc-950 font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2" onclick="addToLibrary('${safeTitle}', '${safeCover}', ${game.id})">
+        <button type="button" class="add-library-btn w-full bg-zinc-800 hover:bg-brand-500 text-zinc-300 hover:text-zinc-950 font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2">
            <i data-lucide="plus" class="w-5 h-5"></i> Add to Library
         </button>
       </div>
     `;
+    card.querySelector('.add-library-btn').addEventListener('click', () => {
+      addToLibrary(game.name, coverUrl, game.id, genreText, platText, released !== 'N/A' ? released : null);
+    });
     fragment.appendChild(card);
   });
   
@@ -340,7 +341,10 @@ const renderShowcase = (results) => {
     
     if (btnEl) {
       btnEl.style.display = 'inline-flex';
-      btnEl.onclick = () => addToLibrary(heroGame.name, heroGame.background_image, heroGame.id);
+      const heroGenre = heroGame.genres && heroGame.genres.length > 0 ? heroGame.genres[0].name : 'Action';
+      const heroPlat = heroGame.platforms && heroGame.platforms.length > 0 ? heroGame.platforms[0].platform.name : 'PC';
+      const heroYear = heroGame.released ? heroGame.released.split('-')[0] : null;
+      btnEl.onclick = () => addToLibrary(heroGame.name, heroGame.background_image, heroGame.id, heroGenre, heroPlat, heroYear);
     }
   }
 };
@@ -352,14 +356,14 @@ const performSearch = async (query) => {
   if (!grid) return;
   if (heading) heading.classList.remove('d-none');
   
-  grid.innerHTML = '<div class="text-cyan py-5 w-100 text-center fs-5">Querying RAWG network...</div>';
+  grid.innerHTML = '<div class="text-cyan py-5 w-100 text-center fs-5 col-span-full">Querying RAWG network...</div>';
 
   try {
     const res = await fetch(`https://api.rawg.io/api/games?search=${encodeURIComponent(query)}&page_size=20&key=${RAWG_API_KEY}`);
     const data = await res.json();
     renderApiGamesGrid('search-results-grid', data.results || []);
   } catch (e) {
-    grid.innerHTML = '<p class="text-danger py-4 w-100 text-center">Search failed. Please check network connection.</p>';
+    grid.innerHTML = '<p class="text-danger py-4 w-100 text-center col-span-full">Search failed. Please check network connection.</p>';
   }
 };
 
@@ -395,7 +399,10 @@ const initPageLogic = () => {
     
     if (avatarEl) avatarEl.textContent = username.charAt(0).toUpperCase();
     if (nameEl) nameEl.textContent = username;
-    if (roleEl) roleEl.textContent = `Clearance Level: ${userRole}`;
+    if (roleEl) {
+      roleEl.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4 mr-2 text-brand-400"></i> Clearance Level: ${escapeHtml(userRole)}`;
+      if (window.lucide) lucide.createIcons({ nodes: [roleEl] });
+    }
     
     let totalHours = 0;
     const genreCounts = {};
@@ -440,6 +447,14 @@ const initPageLogic = () => {
       const form = document.getElementById('contact-form');
       if (!form) return;
       form.classList.add('was-validated');
+      form.querySelectorAll('input, textarea').forEach(field => {
+        const fb = field.parentElement?.querySelector('.invalid-feedback');
+        if (fb) {
+          const invalid = !field.checkValidity();
+          fb.classList.toggle('hidden', !invalid);
+          fb.classList.toggle('block', invalid);
+        }
+      });
       if (!form.checkValidity()) return form.reportValidity();
       
       const feedback = JSON.parse(localStorage.getItem('nexus_feedback') || '[]');
@@ -484,7 +499,7 @@ const initAuth = () => {
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
       loginForm.classList.add('was-validated');
-      if (!loginForm.checkValidity()) return;
+      if (!loginForm.checkValidity()) return loginForm.reportValidity();
 
       const u = document.getElementById('login-username')?.value.trim();
       const p = document.getElementById('login-password')?.value;
@@ -507,7 +522,7 @@ const initAuth = () => {
       e.preventDefault();
       const form = e.target;
       form.classList.add('was-validated');
-      if (!form.checkValidity()) return;
+      if (!form.checkValidity()) return form.reportValidity();
 
       const u = document.getElementById('signup-username')?.value.trim();
       const p = document.getElementById('signup-password')?.value;

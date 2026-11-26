@@ -247,8 +247,8 @@ const initAdminUI = () => {
       `).join('');
     };
 
-    renderBars('analytics-genres', genres, 'cyan');
-    renderBars('analytics-platforms', platforms, 'purple');
+    renderBars('analytics-genres', genres, 'accent-cyan');
+    renderBars('analytics-platforms', platforms, 'accent-purple');
   }
 
   // Feedback
@@ -318,8 +318,12 @@ window.openEditModal = (id) => {
   document.getElementById('modal-title-text').textContent = 'Edit Game';
   document.getElementById('game-id').value = game.id;
   document.getElementById('game-title').value = game.title;
-  document.getElementById('game-platform').value = game.platform;
-  document.getElementById('game-genre').value = game.genre;
+  const platformSelect = document.getElementById('game-platform');
+  platformSelect.value = game.platform || 'Other';
+  if (!platformSelect.value) platformSelect.value = 'Other';
+  const genreSelect = document.getElementById('game-genre');
+  genreSelect.value = game.genre || 'Other';
+  if (!genreSelect.value) genreSelect.value = 'Other';
   document.getElementById('game-status').value = game.status;
   document.getElementById('game-year').value = game.year || '';
   document.getElementById('game-hours').value = game.hours || '';

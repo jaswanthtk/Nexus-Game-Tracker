@@ -472,6 +472,7 @@ html[data-theme="dark"] .btn-close,
 .text-purple { color: var(--accent-purple) !important; }
 .text-neon-green { color: var(--lane-played) !important; }
 .text-amber { color: var(--lane-backlog) !important; }
+.bg-purple { background-color: var(--accent-purple) !important; color: var(--text-inverse) !important; }
 
 /* Chips */
 .detail-meta-chip {
@@ -1036,6 +1037,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb {
 .hover\:text-brand-400:hover { color: #74c7ec }
 .hover\:text-accent-400:hover { color: #cba6f7 }
 .hover\:text-red-300:hover { color: #fca5a5 }
+.hover\:\!text-red-300:hover { color: #fca5a5 !important }
 .hover\:text-zinc-950:hover { color: #09090b }
 .hover\:border-zinc-600:hover { border-color: #52525b }
 .hover\:scale-105:hover { transform: scale(1.05) }

@@ -24,7 +24,7 @@ HEAD_BLOCK = '''<!DOCTYPE html>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
 </head>
 '''
 
@@ -111,7 +111,7 @@ def admin_navbar(active):
 FOOTER = '''
   <footer class="mt-auto py-8 text-center text-zinc-500 border-t border-zinc-800/50">
     <div class="container-xl">
-      <p class="mb-0 font-display font-medium tracking-wide"><strong>NEXUS</strong> &mdash; V3 Premium UI &bull; Agentic Build</p>
+      <p class="mb-0 font-display font-medium tracking-wide"><strong>NEXUS GAME TRACKER</strong> Ver 3.2</p>
     </div>
   </footer>
 
@@ -138,7 +138,7 @@ FOOTER = '''
 '''
 
 def write_page(filename, title, navbar_html, main_content, script):
-    html = HEAD_BLOCK.replace('{title}', title) + navbar_html + main_content + FOOTER + f'  <script src="js/{script}?v=6"></script>\n</body>\n</html>\n'
+    html = HEAD_BLOCK.replace('{title}', title) + navbar_html + main_content + FOOTER + f'  <script src="js/{script}?v=7"></script>\n</body>\n</html>\n'
     filepath = os.path.join(os.path.dirname(__file__), '..', filename)
     with open(filepath, 'w', encoding='utf-8') as f:
         f.write(html)
@@ -647,7 +647,7 @@ WELCOME_PAGE = '''
       </div>
       
       <div class="container-xl relative z-10 text-center px-4">
-        <div class="inline-flex items-center justify-center p-3 bg-brand-500/10 rounded-2xl mb-8 border border-brand-500/20 -xl">
+        <div class="inline-flex items-center justify-center p-3 bg-brand-500/10 rounded-2xl mb-8 border border-brand-500/20">
           <i data-lucide="hexagon" class="w-12 h-12 text-brand-400 fill-brand-400/20"></i>
         </div>
         
