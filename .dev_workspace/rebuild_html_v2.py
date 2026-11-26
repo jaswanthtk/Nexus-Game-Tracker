@@ -24,7 +24,7 @@ HEAD_BLOCK = '''<!DOCTYPE html>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 '''
 
@@ -138,7 +138,7 @@ FOOTER = '''
 '''
 
 def write_page(filename, title, navbar_html, main_content, script):
-    html = HEAD_BLOCK.replace('{title}', title) + navbar_html + main_content + FOOTER + f'  <script src="js/{script}?v=7"></script>\n</body>\n</html>\n'
+    html = HEAD_BLOCK.replace('{title}', title) + navbar_html + main_content + FOOTER + f'  <script src="js/{script}?v=8"></script>\n</body>\n</html>\n'
     filepath = os.path.join(os.path.dirname(__file__), '..', filename)
     with open(filepath, 'w', encoding='utf-8') as f:
         f.write(html)
@@ -567,13 +567,13 @@ write_page('admin_users.html', 'Nexus — User Moderation', admin_navbar('admin_
 ADMIN_ANALYTICS = legacy_admin_wrap('Telemetry & Analytics', '''<div class="row g-4 mb-4"><div class="col-md-4"><div class="card bg-dark text-white p-3 border-secondary"><div>Played</div><div id="analytics-played" class="fs-2 text-success">--</div></div></div><div class="col-md-4"><div class="card bg-dark text-white p-3 border-secondary"><div>Backlog</div><div id="analytics-backlog" class="fs-2 text-warning">--</div></div></div><div class="col-md-4"><div class="card bg-dark text-white p-3 border-secondary"><div>Upcoming</div><div id="analytics-upcoming" class="fs-2 text-primary">--</div></div></div></div><div class="row g-4"><div class="col-md-6"><h3 class="text-info fs-5 mb-3">Genre Distribution</h3><div id="analytics-genres"></div></div><div class="col-md-6"><h3 class="text-info fs-5 mb-3">Platform Breakdown</h3><div id="analytics-platforms"></div></div></div>''')
 write_page('admin_analytics.html', 'Nexus — Analytics', admin_navbar('admin_analytics.html'), ADMIN_ANALYTICS, 'admin.js')
 
-ADMIN_SETTINGS = legacy_admin_wrap('System Parameters', '''<form id="settings-form" class="space-y-4 max-w-xl"><div class="mb-4"><label for="settings-sys-name" class="block text-sm font-medium text-zinc-400 mb-1">System Name</label><input type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50" id="settings-sys-name" value="Nexus"></div><div class="mb-5"><label for="settings-admin-email" class="block text-sm font-medium text-zinc-400 mb-1">Admin Email</label><input type="email" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50" id="settings-admin-email" value="admin@nexus.local"></div><button type="submit" class="bg-accent-500 hover:bg-accent-400 text-white font-bold py-3 px-6 rounded-xl flex items-center justify-center gap-2 transition-colors w-full"><i data-lucide="save" class="w-5 h-5"></i>Save Configuration</button></form><div id="settings-success" class="mt-4 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 flex items-center gap-2 d-none"><i data-lucide="check-circle" class="w-5 h-5"></i>Configuration saved.</div>''')
+ADMIN_SETTINGS = legacy_admin_wrap('System Parameters', '''<form id="settings-form" novalidate class="space-y-4 max-w-xl"><div class="mb-4"><label for="settings-sys-name" class="block text-sm font-medium text-zinc-400 mb-1">System Name</label><input type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50" id="settings-sys-name" value="Nexus" required minlength="2"><div class="invalid-feedback mt-1 text-sm text-red-400 hidden">System name must be at least 2 characters.</div></div><div class="mb-5"><label for="settings-admin-email" class="block text-sm font-medium text-zinc-400 mb-1">Admin Email</label><input type="email" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50" id="settings-admin-email" value="admin@nexus.local" required><div class="invalid-feedback mt-1 text-sm text-red-400 hidden">Please enter a valid admin email address.</div></div><button type="submit" class="bg-accent-500 hover:bg-accent-400 text-white font-bold py-3 px-6 rounded-xl flex items-center justify-center gap-2 transition-colors w-full"><i data-lucide="save" class="w-5 h-5"></i>Save Configuration</button></form><div id="settings-success" class="mt-4 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 flex items-center gap-2 d-none"><i data-lucide="check-circle" class="w-5 h-5"></i>Configuration saved.</div>''')
 write_page('admin_settings.html', 'Nexus — Site Settings', admin_navbar('admin_settings.html'), ADMIN_SETTINGS, 'admin.js')
 
 ADMIN_FEEDBACK = legacy_admin_wrap('Support Inbox', '''<div class="table-responsive"><table class="table table-dark table-hover align-middle" id="feedback-table"><thead><tr><th scope="col">Operative</th><th scope="col">Channel</th><th scope="col">Transmission</th><th scope="col">Date</th></tr></thead><tbody id="feedback-tbody"><tr><td colspan="4" class="text-muted text-center py-4">No active transmissions.</td></tr></tbody></table></div>''')
 write_page('admin_feedback.html', 'Nexus — Support Inbox', admin_navbar('admin_feedback.html'), ADMIN_FEEDBACK, 'admin.js')
 
-ADMIN_LOGS = legacy_admin_wrap('System Audit Logs', '''<div class="table-responsive"><table class="table table-dark table-hover align-middle"><thead><tr><th scope="col">Timestamp</th><th scope="col">Event</th><th scope="col">Severity</th></tr></thead><tbody><tr><td>2026-08-25 10:45:12</td><td>System Initialized</td><td><span class="badge bg-secondary">Info</span></td></tr><tr><td>2026-08-25 12:20:00</td><td>Failed Auth Attempt (Unknown ID)</td><td><span class="badge bg-warning text-dark">Warn</span></td></tr><tr><td>2026-08-25 16:42:10</td><td>New Account Registered (ItzJazzu)</td><td><span class="badge bg-success">Success</span></td></tr><tr><td>2026-08-25 16:45:00</td><td>Admin Access Granted</td><td><span class="badge bg-info text-dark">Info</span></td></tr></tbody></table></div>''')
+ADMIN_LOGS = legacy_admin_wrap('System Audit Logs', '''<div class="table-responsive"><table class="table table-dark table-hover align-middle"><thead><tr><th scope="col">Timestamp</th><th scope="col">Event</th><th scope="col">Severity</th></tr></thead><tbody id="audit-logs-tbody"><tr><td>2026-08-25 10:45:12</td><td>System Initialized</td><td><span class="badge bg-secondary">Info</span></td></tr></tbody></table></div>''')
 write_page('admin_logs.html', 'Nexus — System Logs', admin_navbar('admin_logs.html'), ADMIN_LOGS, 'admin.js')
 
 
@@ -594,11 +594,13 @@ LOGIN_PAGE = '''
           <form id="login-form" novalidate class="space-y-5">
             <div>
               <label for="login-username" class="block text-sm font-medium text-zinc-400 mb-2">Username</label>
-              <input type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 transition-all" id="login-username" required>
+              <input type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 transition-all" id="login-username" required minlength="2">
+              <div class="invalid-feedback mt-1 text-sm text-red-400 hidden">Username is required (min 2 characters).</div>
             </div>
             <div>
               <label for="login-password" class="block text-sm font-medium text-zinc-400 mb-2">Passcode</label>
-              <input type="password" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 transition-all" id="login-password" required>
+              <input type="password" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 transition-all" id="login-password" required minlength="4">
+              <div class="invalid-feedback mt-1 text-sm text-red-400 hidden">Passcode must be at least 4 characters.</div>
             </div>
             <button type="submit" class="w-full bg-brand-500 hover:bg-brand-400 text-zinc-950 font-bold py-3 rounded-xl transition-all active:scale-[0.98] mt-4">
               INITIALIZE LOGIN
@@ -619,10 +621,12 @@ LOGIN_PAGE = '''
             <div>
               <label for="signup-username" class="block text-sm font-medium text-zinc-400 mb-2">Desired Username</label>
               <input type="text" class="w-full bg-zinc-950/50 border border-zinc-800/50 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/50 transition-all" id="signup-username" required minlength="3">
+              <div class="invalid-feedback mt-1 text-sm text-red-400 hidden">Username must be 3+ letters, numbers, or underscores.</div>
             </div>
             <div>
               <label for="signup-password" class="block text-sm font-medium text-zinc-400 mb-2">Passcode</label>
               <input type="password" class="w-full bg-zinc-950/50 border border-zinc-800/50 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/50 transition-all" id="signup-password" required minlength="4">
+              <div class="invalid-feedback mt-1 text-sm text-red-400 hidden">Passcode must be at least 4 characters.</div>
             </div>
             <button type="submit" class="w-full bg-transparent border-2 border-accent-500/50 text-accent-400 hover:bg-accent-500/10 font-bold py-3 rounded-xl transition-all active:scale-[0.98] mt-4">
               REGISTER IDENTITY

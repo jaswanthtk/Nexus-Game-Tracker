@@ -730,6 +730,33 @@ html[data-theme="light"] .navbar .nav-link:hover {
   background: rgba(76, 79, 105, 0.06);
 }
 
+/* Light Mode overrides for Bootstrap Admin Tables & Cards */
+html[data-theme="light"] .table-dark {
+  --bs-table-bg: #ffffff;
+  --bs-table-color: #4c4f69;
+  --bs-table-border-color: rgba(76, 79, 105, 0.14);
+  --bs-table-hover-bg: #e6e9ef;
+  --bs-table-hover-color: #4c4f69;
+  color: #4c4f69 !important;
+  background-color: #ffffff !important;
+}
+html[data-theme="light"] .table-dark th,
+html[data-theme="light"] .table-dark td {
+  color: #4c4f69 !important;
+  border-color: rgba(76, 79, 105, 0.14) !important;
+}
+html[data-theme="light"] .card.bg-dark {
+  background-color: #ffffff !important;
+  color: #4c4f69 !important;
+  border-color: rgba(76, 79, 105, 0.18) !important;
+}
+html[data-theme="light"] .text-muted {
+  color: #6c6f85 !important;
+}
+html[data-theme="light"] .border-secondary {
+  border-color: rgba(76, 79, 105, 0.18) !important;
+}
+
 /* Scrollbar */
 html[data-theme="light"] ::-webkit-scrollbar-track {
   background: #e6e9ef;

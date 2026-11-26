@@ -1,0 +1,11 @@
+# Dependencies & archives
+node_modules/
+.dev_workspace/node_modules/
+.dev_workspace/package.json
+.dev_workspace/package-lock.json
+*.zip
+.DS_Store
+
+# Reference & template source files (kept locally only)
+Sruti_Web_Wireframe.pdf
+Web_Technology_Wireframe_Template.pptx

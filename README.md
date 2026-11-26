@@ -1,27 +1,37 @@
-# Nexus - Game Tracker 🎮
+# Nexus — Game Tracker (Web Technology 01CE1306)
 
-Hey there! Welcome to Nexus. This is a university web project I built to help track and manage gaming libraries. 
+A responsive, client-side game library and backlog tracker built with **Vanilla HTML5, CSS3, JavaScript (ES6+), XML, and browser `localStorage`** — zero backend or build tools required.
 
-If you're anything like me, you probably have a ton of games spread across Steam, PlayStation, Xbox, and maybe even a few retro consoles. It gets pretty hard to keep track of what you've played, what's sitting in your backlog, and what you're waiting to release. That's exactly why I built this.
+## Pages (14 Responsive Pages)
 
-## What is it?
-Nexus is a fully static, client-side web application built with Vanilla HTML, CSS, and JavaScript. It uses your browser's local storage to save your game library data, meaning everything is super fast and you don't need to spin up a backend database just to use it.
+### Client Portal (7 Pages)
+- `index.html` — Welcome gateway and uplink modal
+- `catalog.html` — Curated showcase & RAWG API discovery grid
+- `client_search.html` — Global game query engine (RAWG API)
+- `client_profile.html` — Operative profile with dynamic total games, playtime, and top genre
+- `client_logbook.html` — Drag-and-drop Kanban vault (`Played`, `Backlog`, `Upcoming`)
+- `client_contact.html` — Support & feedback form with JavaScript validation
+- `login.html` — Authentication & new operative registration with JavaScript validation
+
+### Admin Dashboard (7 Pages)
+- `admin.html` — Command dashboard KPIs and quick entry modal
+- `admin_games.html` — Full CRUD table (`Add`, `Edit`, `Delete`) synced via `localStorage`
+- `admin_users.html` — Operative roster and moderation
+- `admin_analytics.html` — Status metrics, genre distribution, and platform breakdown charts
+- `admin_feedback.html` — Support inbox displaying client transmissions
+- `admin_logs.html` — Dynamic system audit log stream
+- `admin_settings.html` — System configuration with JavaScript validation
 
 ## Features
-* **Personal Vault (Logbook)**: A kanban-style board where you can drag and drop games between "Played", "Backlog", and "Upcoming".
-* **RAWG API Integration**: You can search for games directly through the RAWG API and add them to your library with one click.
-* **Admin Dashboard**: If you login as an admin, you get access to a full dashboard with analytics, telemetry, and a data table to manage all the games and users registered on the system.
-* **Dynamic Profile**: The client profile calculates your total playtime and your most played genres automatically based on what's in your logbook.
+- **XML Auto-Seeding:** Loads initial catalog records from `games.xml` via `XMLHttpRequest` on first visit.
+- **Dual Theme System:** Catppuccin Mocha (Dark) and Catppuccin Latte (Light) toggle persisted in `localStorage`.
+- **JavaScript Form Validation:** Custom validation rules and inline error feedback on Login, Signup, Contact, Settings, and Game Entry forms.
 
-## How to run it
-Since there's no backend, running this is as easy as it gets:
-1. Clone the repo.
-2. Open `index.html` in your browser, or run a simple local server (like `python3 -m http.server`).
-3. You can log in using your admin credentials to check out the command dashboard.
-
-## Tech Stack
-* **HTML5** 
-* **CSS3** (Custom styling with a dark cyberpunk/neon aesthetic, no heavy frameworks)
-* **Vanilla JavaScript** (DOM manipulation, LocalStorage, RAWG API fetching)
-
-Hope you enjoy checking it out! Let me know if you run into any bugs.
+## How to Run Locally
+1. Clone or download the repository.
+2. Start any static HTTP server (needed for `XMLHttpRequest` to read `games.xml`):
+   ```bash
+   python3 -m http.server 8000
+   ```
+3. Open `http://localhost:8000/index.html` in your browser.
+4. **Demo Admin Login (`login.html`):** Username `NexBoss` / Passcode `NexusLib1144`.

@@ -87,6 +87,17 @@ const showToast = (message, isError = false) => {
 const saveToStorage = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
 const loadFromStorage = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
+const logAuditEvent = (event, severity = 'Info') => {
+  try {
+    const logs = JSON.parse(localStorage.getItem('nexus_logs') || '[]');
+    const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
+    logs.unshift({ timestamp: now, event, severity });
+    localStorage.setItem('nexus_logs', JSON.stringify(logs.slice(0, 50)));
+  } catch (e) {
+    console.error('Audit Log Error:', e);
+  }
+};
+
 // ==========================================
 // XML / Fallback Seed Logic (Unit 4)
 // ==========================================
@@ -209,8 +220,9 @@ const initAdminUI = () => {
     window.deleteUser = (idx) => {
       if (confirm('Ban this operative?')) {
         const users = JSON.parse(localStorage.getItem('nexus_users') || '[]');
-        users.splice(idx, 1);
+        const removed = users.splice(idx, 1)[0];
         localStorage.setItem('nexus_users', JSON.stringify(users));
+        if (removed) logAuditEvent(`Operative banned (${removed.username})`, 'Warn');
         renderUsers();
       }
     };
@@ -267,21 +279,76 @@ const initAdminUI = () => {
     }
   }
 
+  // Audit Logs
+  if (path.includes('admin_logs.html')) {
+    const logsTbody = document.getElementById('audit-logs-tbody');
+    const logs = JSON.parse(localStorage.getItem('nexus_logs') || '[]');
+    if (logsTbody && logs.length > 0) {
+      logsTbody.innerHTML = logs.map(l => {
+        const badgeClass = l.severity === 'Warn'
+          ? 'bg-warning text-dark'
+          : l.severity === 'Success'
+            ? 'bg-success'
+            : 'bg-info text-dark';
+        return `
+          <tr class="animate-fade-up">
+            <td class="font-mono text-sm">${escapeHtml(l.timestamp)}</td>
+            <td>${escapeHtml(l.event)}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(l.severity || 'Info')}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
   // Settings
   if (path.includes('admin_settings.html')) {
     const form = document.getElementById('settings-form');
+    const sysNameEl = document.getElementById('settings-sys-name');
+    const emailEl = document.getElementById('settings-admin-email');
     const settings = JSON.parse(localStorage.getItem('nexus_settings') || '{"name":"NEXUS"}');
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     
-    document.getElementById('settings-sys-name').value = settings.name;
-    document.getElementById('settings-admin-email').value = settings.email || 'admin@nexus.local';
+    if (sysNameEl) sysNameEl.value = settings.name;
+    if (emailEl) emailEl.value = settings.email || 'admin@nexus.local';
+
+    const toggleErr = (el, invalid) => {
+      const fb = el?.parentElement?.querySelector('.invalid-feedback');
+      if (fb) {
+        fb.classList.toggle('hidden', !invalid);
+        fb.classList.toggle('block', invalid);
+      }
+      el?.setCustomValidity(invalid ? 'Invalid value' : '');
+    };
+
+    [sysNameEl, emailEl].forEach(el => {
+      el?.addEventListener('input', () => toggleErr(el, false));
+    });
 
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
+      const sysVal = (sysNameEl?.value || '').trim();
+      const mailVal = (emailEl?.value || '').trim();
+      const badName = sysVal.length < 2;
+      const badMail = !emailPattern.test(mailVal);
+
+      toggleErr(sysNameEl, badName);
+      toggleErr(emailEl, badMail);
+      form.classList.add('was-validated');
+
+      if (badName || badMail) {
+        form.reportValidity();
+        showToast('Please enter valid system parameters.', true);
+        return;
+      }
+
       localStorage.setItem('nexus_settings', JSON.stringify({
-        name: document.getElementById('settings-sys-name').value.trim() || 'NEXUS',
-        email: document.getElementById('settings-admin-email').value.trim() || 'admin@nexus.local'
+        name: sysVal,
+        email: mailVal
       }));
+      logAuditEvent(`System settings updated (${sysVal})`, 'Info');
       document.getElementById('settings-success').classList.remove('d-none');
+      showToast('Configuration saved.');
     });
   }
 };
@@ -369,9 +436,11 @@ document.getElementById('btn-save-game')?.addEventListener('click', () => {
   if (id) {
     const idx = games.findIndex(g => g.id === id);
     if (idx > -1) games[idx] = { ...games[idx], ...gameData };
+    logAuditEvent(`Registry updated: ${gameData.title}`, 'Info');
     showToast('Game updated successfully.');
   } else {
     games.push({ id: generateId(), addedAt: new Date().toISOString(), ...gameData });
+    logAuditEvent(`Registry entry added: ${gameData.title}`, 'Success');
     showToast('Game added to library.');
   }
 
@@ -382,8 +451,10 @@ document.getElementById('btn-save-game')?.addEventListener('click', () => {
 
 document.getElementById('btn-confirm-delete')?.addEventListener('click', () => {
   if (pendingDeleteId) {
+    const target = games.find(g => g.id === pendingDeleteId);
     games = games.filter(g => g.id !== pendingDeleteId);
     saveToStorage();
+    logAuditEvent(`Registry entry deleted: ${target?.title || pendingDeleteId}`, 'Warn');
     showToast('Game deleted.', true);
     pendingDeleteId = null;
     bsDeleteModal.hide();
@@ -425,6 +496,16 @@ document.addEventListener('DOMContentLoaded', () => {
       { name: 'ItzJazzu', email: 'jazzu@nexus.local', message: 'Uplink synchronization is optimal. Catppuccin theme looks stunning.', date: '2026-08-28' },
       { name: 'CyberSpectre', email: 'spectre@nexus.local', message: 'Requesting expansion of telemetry for Elden Ring DLC release.', date: '2026-08-27' },
       { name: 'NeonValkyrie', email: 'valkyrie@nexus.local', message: 'Personal Vault drag-and-drop mechanics working flawlessly.', date: '2026-08-26' }
+    ]));
+  }
+
+  // Seed default audit logs if not present
+  if (!localStorage.getItem('nexus_logs')) {
+    localStorage.setItem('nexus_logs', JSON.stringify([
+      { timestamp: '2026-08-25 16:45:00', event: 'Admin Access Granted (NexBoss)', severity: 'Info' },
+      { timestamp: '2026-08-25 16:42:10', event: 'New Account Registered (ItzJazzu)', severity: 'Success' },
+      { timestamp: '2026-08-25 12:20:00', event: 'Failed Auth Attempt (Unknown ID)', severity: 'Warn' },
+      { timestamp: '2026-08-25 10:45:12', event: 'System Initialized', severity: 'Info' }
     ]));
   }
 

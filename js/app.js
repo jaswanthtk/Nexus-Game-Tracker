@@ -84,6 +84,27 @@ const showToast = (message, isError = false) => {
 
 const saveToStorage = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
 
+const logAuditEvent = (event, severity = 'Info') => {
+  try {
+    const logs = JSON.parse(localStorage.getItem('nexus_logs') || '[]');
+    const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
+    logs.unshift({ timestamp: now, event, severity });
+    localStorage.setItem('nexus_logs', JSON.stringify(logs.slice(0, 50)));
+  } catch (e) {
+    console.error('Audit Log Error:', e);
+  }
+};
+
+const showFieldError = (field, isInvalid) => {
+  if (!field) return;
+  const fb = field.parentElement?.querySelector('.invalid-feedback');
+  if (fb) {
+    fb.classList.toggle('hidden', !isInvalid);
+    fb.classList.toggle('block', isInvalid);
+  }
+  field.setCustomValidity(isInvalid ? 'Invalid value' : '');
+};
+
 const loadFromStorage = () => {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -443,32 +464,51 @@ const initPageLogic = () => {
   // Contact Form
   const btnSubmitContact = document.getElementById('btn-submit-contact');
   if (btnSubmitContact) {
+    const contactForm = document.getElementById('contact-form');
+    const nameField = document.getElementById('contact-name');
+    const emailField = document.getElementById('contact-email');
+    const msgField = document.getElementById('contact-message');
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    [nameField, emailField, msgField].forEach(el => {
+      el?.addEventListener('input', () => showFieldError(el, false));
+    });
+
     btnSubmitContact.addEventListener('click', () => {
-      const form = document.getElementById('contact-form');
-      if (!form) return;
-      form.classList.add('was-validated');
-      form.querySelectorAll('input, textarea').forEach(field => {
-        const fb = field.parentElement?.querySelector('.invalid-feedback');
-        if (fb) {
-          const invalid = !field.checkValidity();
-          fb.classList.toggle('hidden', !invalid);
-          fb.classList.toggle('block', invalid);
-        }
-      });
-      if (!form.checkValidity()) return form.reportValidity();
+      if (!contactForm) return;
+      const nameVal = (nameField?.value || '').trim();
+      const emailVal = (emailField?.value || '').trim();
+      const msgVal = (msgField?.value || '').trim();
+
+      const badName = nameVal.length < 2;
+      const badEmail = !emailPattern.test(emailVal);
+      const badMsg = msgVal.length < 10;
+
+      showFieldError(nameField, badName);
+      showFieldError(emailField, badEmail);
+      showFieldError(msgField, badMsg);
+      contactForm.classList.add('was-validated');
+
+      if (badName || badEmail || badMsg) {
+        contactForm.reportValidity();
+        showToast('Please fix the highlighted form errors.', true);
+        return;
+      }
       
       const feedback = JSON.parse(localStorage.getItem('nexus_feedback') || '[]');
       feedback.push({
-        name: document.getElementById('contact-name')?.value || 'Operative',
-        email: document.getElementById('contact-email')?.value || 'anon@nexus.local',
-        message: document.getElementById('contact-message')?.value || '',
+        name: nameVal || 'Operative',
+        email: emailVal || 'anon@nexus.local',
+        message: msgVal,
         date: new Date().toISOString().split('T')[0]
       });
       localStorage.setItem('nexus_feedback', JSON.stringify(feedback));
+      logAuditEvent(`Support transmission received (${nameVal})`, 'Info');
       
       document.getElementById('contact-success')?.classList.remove('d-none');
       btnSubmitContact.disabled = true;
       btnSubmitContact.innerHTML = 'Transmitted';
+      showToast('Transmission received by Nexus Command.');
     });
   }
 };
@@ -496,45 +536,76 @@ const initAuth = () => {
 
   const loginForm = document.getElementById('login-form');
   if (loginForm) {
+    const loginUserEl = document.getElementById('login-username');
+    const loginPassEl = document.getElementById('login-password');
+    [loginUserEl, loginPassEl].forEach(el => {
+      el?.addEventListener('input', () => showFieldError(el, false));
+    });
+
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      loginForm.classList.add('was-validated');
-      if (!loginForm.checkValidity()) return loginForm.reportValidity();
+      const u = (loginUserEl?.value || '').trim();
+      const p = loginPassEl?.value || '';
+      const badUser = u.length < 2;
+      const badPass = p.length < 4;
 
-      const u = document.getElementById('login-username')?.value.trim();
-      const p = document.getElementById('login-password')?.value;
+      showFieldError(loginUserEl, badUser);
+      showFieldError(loginPassEl, badPass);
+      loginForm.classList.add('was-validated');
+      if (badUser || badPass) {
+        loginForm.reportValidity();
+        return showToast('Enter a valid username and 4+ character passcode.', true);
+      }
 
       if (u === 'NexBoss' && p === 'NexusLib1144') {
         localStorage.setItem('nexus_session', JSON.stringify({ role: 'admin', username: u }));
+        logAuditEvent('Admin Access Granted (NexBoss)', 'Info');
         return window.location.href = 'admin.html';
       }
 
       const users = JSON.parse(localStorage.getItem('nexus_users') || '[]');
       if (users.some(x => x.username === u && x.password === p)) {
         localStorage.setItem('nexus_session', JSON.stringify({ role: 'client', username: u }));
+        logAuditEvent(`Operative Login (${u})`, 'Success');
         window.location.href = 'catalog.html';
       } else {
+        logAuditEvent(`Failed Auth Attempt (${u || 'Unknown ID'})`, 'Warn');
         showToast('Invalid credentials!', true);
       }
     });
 
-    document.getElementById('signup-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const form = e.target;
-      form.classList.add('was-validated');
-      if (!form.checkValidity()) return form.reportValidity();
+    const signupForm = document.getElementById('signup-form');
+    const signupUserEl = document.getElementById('signup-username');
+    const signupPassEl = document.getElementById('signup-password');
+    const usernamePattern = /^[a-zA-Z0-9_]{3,}$/;
+    [signupUserEl, signupPassEl].forEach(el => {
+      el?.addEventListener('input', () => showFieldError(el, false));
+    });
 
-      const u = document.getElementById('signup-username')?.value.trim();
-      const p = document.getElementById('signup-password')?.value;
+    signupForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = (signupUserEl?.value || '').trim();
+      const p = signupPassEl?.value || '';
+      const badUser = !usernamePattern.test(u);
+      const badPass = p.length < 4;
+
+      showFieldError(signupUserEl, badUser);
+      showFieldError(signupPassEl, badPass);
+      signupForm.classList.add('was-validated');
+      if (badUser || badPass) {
+        signupForm.reportValidity();
+        return showToast('Please check username and passcode rules.', true);
+      }
 
       const users = JSON.parse(localStorage.getItem('nexus_users') || '[]');
       if (users.some(x => x.username === u)) return showToast('Username exists!', true);
 
       users.push({ username: u, password: p });
       localStorage.setItem('nexus_users', JSON.stringify(users));
+      logAuditEvent(`New Account Registered (${u})`, 'Success');
       showToast('Registration successful! You can now log in.');
-      form.reset();
-      form.classList.remove('was-validated');
+      signupForm.reset();
+      signupForm.classList.remove('was-validated');
     });
   }
 };
