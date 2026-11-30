@@ -6,6 +6,18 @@
 'use strict';
 
 const STORAGE_KEY = 'gameTrackerData_v5';
+const FALLBACK_COVER_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 215"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1e2e"/><stop offset="100%" stop-color="#313244"/></linearGradient></defs><rect width="460" height="215" fill="url(#g)"/><text x="230" y="102" fill="#74c7ec" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle">NEXUS</text><text x="230" y="132" fill="#a6adc8" font-family="sans-serif" font-size="13" text-anchor="middle">Cover Artwork Unavailable</text></svg>'
+);
+const BROKEN_COVER_URLS = new Set([
+  'https://media.rawg.io/media/games/618/618c2031a07046f861f637f8c465e63e.jpg',
+  'https://media.rawg.io/media/games/2ba/2bac0e87cf45e5b508f227d85e0f9252.jpg',
+  'https://upload.wikimedia.org/wikipedia/en/b/b8/Fable_key_art.png',
+  'https://media.rawg.io/media/games/20a/20aa03a10e7208d8599f250ba64b970c.jpg',
+  'https://media.rawg.io/media/games/021/021c4e21a1824d2526f925edd63246bb.jpg',
+  'https://media.rawg.io/media/games/91c/91c4f377c1e460028e5c5332f152d2f7.jpg'
+]);
+
 let games = [];
 let pendingDeleteId = null;
 
@@ -84,12 +96,22 @@ const showToast = (message, isError = false) => {
   bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3000 }).show();
 };
 
+const readJsonStorage = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    console.error(`Storage Error (${key}):`, e);
+    return fallback;
+  }
+};
+
 const saveToStorage = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
-const loadFromStorage = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+const loadFromStorage = () => readJsonStorage(STORAGE_KEY, []);
 
 const logAuditEvent = (event, severity = 'Info') => {
   try {
-    const logs = JSON.parse(localStorage.getItem('nexus_logs') || '[]');
+    const logs = readJsonStorage('nexus_logs', []);
     const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
     logs.unshift({ timestamp: now, event, severity });
     localStorage.setItem('nexus_logs', JSON.stringify(logs.slice(0, 50)));
@@ -104,33 +126,50 @@ const logAuditEvent = (event, severity = 'Info') => {
 const getFallbackGames = () => [
   { id: 'xml_seed_001', title: 'Elden Ring', platform: 'PC', genre: 'RPG', status: 'played', rating: 5, year: '2022', hours: '120', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg', notes: 'Absolute masterpiece. 120+ hours and still going strong.', addedAt: new Date().toISOString() },
   { id: 'xml_seed_002', title: 'Hollow Knight', platform: 'PC', genre: 'Action', status: 'played', rating: 5, year: '2017', hours: '52', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/367520/header.jpg', notes: 'Tight controls and incredible world-building.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_007', title: 'The Witcher 3: Wild Hunt', platform: 'PlayStation 5', genre: 'RPG', status: 'played', rating: 5, year: '2015', hours: '145', cover: 'https://media.rawg.io/media/games/618/618c2031a07046f861f637f8c465e63e.jpg', notes: 'Finished both expansions.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_008', title: 'Portal 2', platform: 'PC', genre: 'Puzzle', status: 'played', rating: 5, year: '2011', hours: '18', cover: 'https://media.rawg.io/media/games/2ba/2bac0e87cf45e5b508f227d85e0f9252.jpg', notes: 'Smartest co-op puzzle design.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_009', title: 'God of War', platform: 'PlayStation 5', genre: 'Action', status: 'played', rating: 5, year: '2018', hours: '44', cover: 'https://media.rawg.io/media/games/4be/4be6a6ad0364751a96229c56bf69be59.jpg', notes: 'Incredible combat and story.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_007', title: 'The Witcher 3: Wild Hunt', platform: 'PlayStation 5', genre: 'RPG', status: 'played', rating: 5, year: '2015', hours: '145', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/292030/header.jpg', notes: 'Finished both expansions.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_008', title: 'Portal 2', platform: 'PC', genre: 'Puzzle', status: 'played', rating: 5, year: '2011', hours: '18', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/620/header.jpg', notes: 'Smartest co-op puzzle design.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_009', title: 'God of War', platform: 'PlayStation 5', genre: 'Action', status: 'played', rating: 5, year: '2018', hours: '44', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1593500/header.jpg', notes: 'Incredible combat and story.', addedAt: new Date().toISOString() },
   { id: 'xml_seed_003', title: 'Cyberpunk 2077', platform: 'PlayStation 5', genre: 'RPG', status: 'backlog', rating: 4, year: '2020', hours: '14', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg', notes: 'Currently exploring Phantom Liberty.', addedAt: new Date().toISOString() },
   { id: 'xml_seed_004', title: 'Hades II', platform: 'PC', genre: 'Indie', status: 'backlog', rating: 5, year: '2024', hours: '9', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1145350/header.jpg', notes: 'Smooth roguelike combat.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_010', title: 'Red Dead Redemption 2', platform: 'Xbox Series X', genre: 'Adventure', status: 'backlog', rating: 5, year: '2018', hours: '28', cover: 'https://media.rawg.io/media/games/511/5118aff5091cb3efec399c808f8c598f.jpg', notes: 'Paused in Chapter 4.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_011', title: 'DOOM', platform: 'Nintendo Switch', genre: 'Shooter', status: 'backlog', rating: 4, year: '2016', hours: '7', cover: 'https://media.rawg.io/media/games/c4b/c4b0cab189e73432de3a250d8cf1c84e.jpg', notes: 'Fast-paced arena shooter.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_012', title: 'Horizon Zero Dawn', platform: 'PC', genre: 'Adventure', status: 'backlog', rating: 4, year: '2017', hours: '12', cover: 'https://media.rawg.io/media/games/b7d/b7d3f1715fa8381a4e780173a197a615.jpg', notes: 'Hunting mechanical beasts.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_010', title: 'Red Dead Redemption 2', platform: 'Xbox Series X', genre: 'Adventure', status: 'backlog', rating: 5, year: '2018', hours: '28', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg', notes: 'Paused in Chapter 4.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_011', title: 'DOOM', platform: 'Nintendo Switch', genre: 'Shooter', status: 'backlog', rating: 4, year: '2016', hours: '7', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/379720/header.jpg', notes: 'Fast-paced arena shooter.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_012', title: 'Horizon Zero Dawn', platform: 'PC', genre: 'Adventure', status: 'backlog', rating: 4, year: '2017', hours: '12', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1151640/header.jpg', notes: 'Hunting mechanical beasts.', addedAt: new Date().toISOString() },
   { id: 'xml_seed_005', title: 'GTA VI', platform: 'PlayStation 5', genre: 'Action', status: 'upcoming', rating: null, year: '2026', hours: null, cover: 'https://upload.wikimedia.org/wikipedia/en/4/46/Grand_Theft_Auto_VI.png', notes: 'Day-one purchase confirmed.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_006', title: 'Fable (2025)', platform: 'Xbox Series X', genre: 'RPG', status: 'upcoming', rating: null, year: '2026', hours: null, cover: 'https://upload.wikimedia.org/wikipedia/en/b/b8/Fable_key_art.png', notes: 'Lionhead reboot.', addedAt: new Date().toISOString() }
+  { id: 'xml_seed_006', title: 'Fable (2025)', platform: 'Xbox Series X', genre: 'RPG', status: 'upcoming', rating: null, year: '2026', hours: null, cover: 'https://media.rawg.io/media/games/e06/e06a04ece5555c8c15a7c68e22649f0c.jpg', notes: 'Lionhead reboot.', addedAt: new Date().toISOString() }
 ];
 
 const ensureDemoData = () => {
-  if (localStorage.getItem('nexus_demo_v2')) return;
+  const seedGames = getFallbackGames();
+  let repaired = false;
+  games.forEach(g => {
+    if (!g.cover || BROKEN_COVER_URLS.has(g.cover)) {
+      const match = seedGames.find(sg => sg.title.toLowerCase() === g.title.toLowerCase());
+      if (match) {
+        g.cover = match.cover;
+        repaired = true;
+      }
+    }
+  });
+  if (repaired) saveToStorage();
 
-  getFallbackGames().forEach(sg => {
+  if (localStorage.getItem('nexus_demo_v3')) {
+    saveToStorage();
+    return;
+  }
+
+  seedGames.forEach(sg => {
     const existing = games.find(g => g.title.toLowerCase() === sg.title.toLowerCase());
     if (!existing) {
       games.push(sg);
     } else {
       if (!existing.hours && sg.hours) existing.hours = sg.hours;
       if (!existing.rating && sg.rating) existing.rating = sg.rating;
+      if (!existing.cover || BROKEN_COVER_URLS.has(existing.cover)) existing.cover = sg.cover;
     }
   });
   saveToStorage();
 
-  const users = JSON.parse(localStorage.getItem('nexus_users') || '[]');
+  const users = readJsonStorage('nexus_users', []);
   const demoUsers = [
     { username: 'NexBoss', role: 'admin' },
     { username: 'NyxNight', password: 'Nyx1234', role: 'client' },
@@ -151,7 +190,7 @@ const ensureDemoData = () => {
   });
   localStorage.setItem('nexus_users', JSON.stringify(users));
 
-  const feedback = JSON.parse(localStorage.getItem('nexus_feedback') || '[]');
+  const feedback = readJsonStorage('nexus_feedback', []);
   const demoFeedback = [
     { name: 'NyxNight', email: 'nyxnight@nexus.local', message: 'Added Witcher 3 and Hades II to my vault. Drag-and-drop works great across lanes.', date: '2026-11-29' },
     { name: 'ItzJazzu', email: 'jazzu@nexus.local', message: 'Uplink synchronization is optimal. Catppuccin theme looks stunning.', date: '2026-11-27' },
@@ -166,7 +205,7 @@ const ensureDemoData = () => {
   });
   localStorage.setItem('nexus_feedback', JSON.stringify(feedback));
 
-  const logs = JSON.parse(localStorage.getItem('nexus_logs') || '[]');
+  const logs = readJsonStorage('nexus_logs', []);
   if (logs.length < 4) {
     localStorage.setItem('nexus_logs', JSON.stringify([
       { timestamp: '2026-11-30 14:22:10', event: 'Operative Login (NyxNight)', severity: 'Success' },
@@ -178,7 +217,7 @@ const ensureDemoData = () => {
     ]));
   }
 
-  localStorage.setItem('nexus_demo_v2', '1');
+  localStorage.setItem('nexus_demo_v3', '1');
 };
 
 const fetchGamesFromXML = (onSuccess, onError) => {
@@ -228,12 +267,15 @@ const syncCoversWithXML = () => {
     let updated = false;
     xmlGames.forEach(xg => {
       const match = games.find(g => g.title.toLowerCase() === xg.title.toLowerCase());
-      if (match && xg.cover && match.cover !== xg.cover) {
+      if (match && xg.cover && (!match.cover || BROKEN_COVER_URLS.has(match.cover)) && match.cover !== xg.cover) {
         match.cover = xg.cover;
         updated = true;
       }
     });
-    if (updated) saveToStorage();
+    if (updated) {
+      saveToStorage();
+      initAdminUI();
+    }
   }, () => {});
 };
 
@@ -245,8 +287,8 @@ const initAdminUI = () => {
   const dashTotalGames = document.getElementById('dash-total-games');
   if (dashTotalGames) {
     dashTotalGames.replaceChildren(games.length);
-    document.getElementById('dash-total-users')?.replaceChildren(JSON.parse(localStorage.getItem('nexus_users') || '[]').length);
-    document.getElementById('dash-total-feedback')?.replaceChildren(JSON.parse(localStorage.getItem('nexus_feedback') || '[]').length);
+    document.getElementById('dash-total-users')?.replaceChildren(readJsonStorage('nexus_users', []).length);
+    document.getElementById('dash-total-feedback')?.replaceChildren(readJsonStorage('nexus_feedback', []).length);
   }
   
   // Games Table
@@ -254,11 +296,11 @@ const initAdminUI = () => {
   if (tbodyGames) {
     tbodyGames.innerHTML = games.map(g => `
         <tr class="animate-fade-up">
-          <td><img src="${escapeHtml(g.cover || 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg')}" alt="Cover" style="width:40px;height:50px;object-fit:cover;border-radius:4px;" onerror="this.src='https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg'"></td>
+          <td><img src="${escapeHtml(g.cover || FALLBACK_COVER_SVG)}" alt="Cover" style="width:40px;height:50px;object-fit:cover;border-radius:4px;" onerror="this.onerror=null;this.src='${FALLBACK_COVER_SVG}'"></td>
           <td class="fw-bold">${escapeHtml(g.title)}</td>
           <td><span class="badge" style="background:var(--border-subtle); color:var(--text-primary);">${escapeHtml(g.platform)}</span></td>
           <td>${escapeHtml(g.genre || 'N/A')}</td>
-          <td><span class="text-${g.status === 'played' ? 'neon-green' : g.status === 'backlog' ? 'amber' : 'purple'} font-semibold">${escapeHtml(g.status).toUpperCase()}</span></td>
+          <td><span class="text-${g.status === 'played' ? 'neon-green' : g.status === 'backlog' ? 'amber' : 'purple'} font-semibold">${escapeHtml(g.status || 'backlog').toUpperCase()}</span></td>
           <td>
             <button class="btn btn-sm btn-save me-1" onclick="openEditModal('${g.id}')" aria-label="Edit Game"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
             <button class="btn btn-sm btn-outline-danger" onclick="openDeleteConfirm('${g.id}')" aria-label="Delete Game"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -272,7 +314,7 @@ const initAdminUI = () => {
   const usersTbody = document.getElementById('admin-users-tbody');
   if (usersTbody) {
     const renderUsers = () => {
-      const users = JSON.parse(localStorage.getItem('nexus_users') || '[]');
+      const users = readJsonStorage('nexus_users', []);
       usersTbody.innerHTML = users.map((u, i) => `
         <tr class="animate-fade-up delay-100">
           <td>${i + 1}</td>
@@ -290,7 +332,7 @@ const initAdminUI = () => {
     
     window.deleteUser = (idx) => {
       if (confirm('Ban this operative?')) {
-        const users = JSON.parse(localStorage.getItem('nexus_users') || '[]');
+        const users = readJsonStorage('nexus_users', []);
         const removed = users.splice(idx, 1)[0];
         localStorage.setItem('nexus_users', JSON.stringify(users));
         if (removed) logAuditEvent(`Operative banned (${removed.username})`, 'Warn');
@@ -338,7 +380,7 @@ const initAdminUI = () => {
   // Feedback
   const feedbackTbody = document.getElementById('feedback-tbody');
   if (feedbackTbody) {
-    const feedback = JSON.parse(localStorage.getItem('nexus_feedback') || '[]');
+    const feedback = readJsonStorage('nexus_feedback', []);
     if (feedback.length > 0) {
       feedbackTbody.innerHTML = feedback.reverse().map((f, i) => `
         <tr class="animate-fade-up delay-${Math.min((i+1)*100, 500)}">
@@ -354,7 +396,7 @@ const initAdminUI = () => {
   // Audit Logs
   const logsTbody = document.getElementById('audit-logs-tbody');
   if (logsTbody) {
-    const logs = JSON.parse(localStorage.getItem('nexus_logs') || '[]');
+    const logs = readJsonStorage('nexus_logs', []);
     if (logs.length > 0) {
       logsTbody.innerHTML = logs.map(l => {
         const badgeClass = l.severity === 'Warn'
@@ -379,7 +421,7 @@ const initAdminUI = () => {
     const form = settingsForm;
     const sysNameEl = document.getElementById('settings-sys-name');
     const emailEl = document.getElementById('settings-admin-email');
-    const settings = JSON.parse(localStorage.getItem('nexus_settings') || '{"name":"NEXUS"}');
+    const settings = readJsonStorage('nexus_settings', { name: 'NEXUS' });
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     
     if (sysNameEl) sysNameEl.value = settings.name;
@@ -437,6 +479,10 @@ const resetForm = () => {
   if (form) {
     form.reset();
     form.classList.remove('was-validated');
+    form.querySelectorAll('.invalid-feedback').forEach(fb => {
+      fb.classList.add('hidden');
+      fb.classList.remove('block');
+    });
   }
   document.getElementById('game-id').value = '';
   document.getElementById('notes-char-count').textContent = '0';
@@ -446,7 +492,7 @@ const resetForm = () => {
 window.openAddModal = () => {
   resetForm();
   document.getElementById('modal-title-text').textContent = 'Add New Game';
-  if (!bsGameModal) bsGameModal = new bootstrap.Modal(document.getElementById('gameFormModal'));
+  bsGameModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('gameFormModal'));
   bsGameModal.show();
 };
 
@@ -464,7 +510,9 @@ window.openEditModal = (id) => {
   const genreSelect = document.getElementById('game-genre');
   genreSelect.value = game.genre || 'Other';
   if (!genreSelect.value) genreSelect.value = 'Other';
-  document.getElementById('game-status').value = game.status;
+  const statusSelect = document.getElementById('game-status');
+  statusSelect.value = game.status || 'backlog';
+  if (!statusSelect.value) statusSelect.value = 'backlog';
   document.getElementById('game-year').value = game.year || '';
   document.getElementById('game-hours').value = game.hours || '';
   document.getElementById('game-cover').value = game.cover || '';
@@ -476,19 +524,27 @@ window.openEditModal = (id) => {
     if (radio) radio.checked = true;
   }
 
-  if (!bsGameModal) bsGameModal = new bootstrap.Modal(document.getElementById('gameFormModal'));
+  bsGameModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('gameFormModal'));
   bsGameModal.show();
 };
 
 window.openDeleteConfirm = (id) => {
   pendingDeleteId = id;
-  if (!bsDeleteModal) bsDeleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+  bsDeleteModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteConfirmModal'));
   bsDeleteModal.show();
 };
 
 document.getElementById('btn-save-game')?.addEventListener('click', () => {
   const form = document.getElementById('game-form');
   form.classList.add('was-validated');
+  form.querySelectorAll('input[required], select[required]').forEach(el => {
+    const fb = el.parentElement?.querySelector('.invalid-feedback');
+    if (fb) {
+      const invalid = !el.value || !el.value.trim();
+      fb.classList.toggle('hidden', !invalid);
+      fb.classList.toggle('block', invalid);
+    }
+  });
   if (!form.checkValidity()) return form.reportValidity();
 
   const id = document.getElementById('game-id').value;
@@ -518,8 +574,8 @@ document.getElementById('btn-save-game')?.addEventListener('click', () => {
   }
 
   saveToStorage();
-  bsGameModal.hide();
-  setTimeout(() => window.location.reload(), 500); // quick reload to reflect changes in tables
+  bsGameModal?.hide();
+  initAdminUI();
 });
 
 document.getElementById('btn-confirm-delete')?.addEventListener('click', () => {
@@ -530,8 +586,8 @@ document.getElementById('btn-confirm-delete')?.addEventListener('click', () => {
     logAuditEvent(`Registry entry deleted: ${target?.title || pendingDeleteId}`, 'Warn');
     showToast('Game deleted.', true);
     pendingDeleteId = null;
-    bsDeleteModal.hide();
-    setTimeout(() => window.location.reload(), 500);
+    bsDeleteModal?.hide();
+    initAdminUI();
   }
 });
 

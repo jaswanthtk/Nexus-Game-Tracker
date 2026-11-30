@@ -22,9 +22,9 @@ HEAD_BLOCK = '''<!DOCTYPE html>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous" />
   
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.min.js"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <link rel="stylesheet" href="css/style.css?v=10" />
 </head>
 '''
 
@@ -138,7 +138,7 @@ FOOTER = '''
 '''
 
 def write_page(filename, title, navbar_html, main_content, script):
-    html = HEAD_BLOCK.replace('{title}', title) + navbar_html + main_content + FOOTER + f'  <script src="js/{script}?v=9"></script>\n</body>\n</html>\n'
+    html = HEAD_BLOCK.replace('{title}', title) + navbar_html + main_content + FOOTER + f'  <script src="js/{script}?v=10"></script>\n</body>\n</html>\n'
     filepath = os.path.join(os.path.dirname(__file__), '..', filename)
     with open(filepath, 'w', encoding='utf-8') as f:
         f.write(html)
@@ -164,7 +164,8 @@ ADMIN_MODALS = '''
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label for="game-title" class="block text-sm font-medium text-zinc-400 mb-1">Title *</label>
-                <input type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50" id="game-title" required placeholder="e.g. Elden Ring">
+                <input type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50" id="game-title" required minlength="1" placeholder="e.g. Elden Ring">
+                <div class="invalid-feedback mt-1 text-sm text-red-400 hidden">Please enter a game title.</div>
               </div>
               <div>
                 <label for="game-platform" class="block text-sm font-medium text-zinc-400 mb-1">Platform *</label>
@@ -176,6 +177,7 @@ ADMIN_MODALS = '''
                   <option value="Nintendo Switch">Nintendo Switch</option>
                   <option value="Other">Other</option>
                 </select>
+                <div class="invalid-feedback mt-1 text-sm text-red-400 hidden">Please select a platform.</div>
               </div>
             </div>
 
@@ -195,6 +197,7 @@ ADMIN_MODALS = '''
                   <option value="Indie">Indie</option>
                   <option value="Other">Other</option>
                 </select>
+                <div class="invalid-feedback mt-1 text-sm text-red-400 hidden">Please select a genre.</div>
               </div>
               <div>
                 <label for="game-status" class="block text-sm font-medium text-zinc-400 mb-1">Status *</label>
@@ -355,14 +358,14 @@ INDEX_MAIN = '''
       
       <!-- Discovery Hub Hero -->
       <section class="relative overflow-hidden rounded-3xl border border-zinc-800/50 shadow-2xl group" aria-label="Featured Game">
-        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105" style="background-image: url('https://media.rawg.io/media/games/618/618c2031a07046f861f637f8c465e63e.jpg');" id="featured-hero-bg"></div>
+        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105" style="background-image: url('https://cdn.cloudflare.steamstatic.com/steam/apps/292030/header.jpg');" id="featured-hero-bg"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent"></div>
         
         <div class="relative p-8 md:p-12 flex flex-col justify-end min-h-[400px]">
           <span class="inline-flex items-center px-3 py-1 rounded-full bg-brand-500/20 text-brand-400 text-xs font-semibold tracking-wide uppercase mb-4 w-fit border border-brand-500/30 ">
             <i data-lucide="star" class="w-3 h-3 mr-2 fill-brand-400"></i> Daily Showcase
           </span>
-          <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-3 tracking-tight" id="featured-title">Loading Intel...</h2>
+          <h1 class="text-4xl md:text-5xl font-display font-bold text-white mb-3 tracking-tight" id="featured-title">Loading Intel...</h1>
           <p class="text-zinc-300 text-lg md:text-xl mb-6 max-w-2xl" id="featured-desc">Fetching highest-rated telemetry from the RAWG network.</p>
           <button class="bg-brand-500 hover:bg-brand-400 text-zinc-950 font-bold py-3 px-6 rounded-xl flex items-center gap-2 w-fit transition-transform active:scale-95 shadow-[0_0_20px_rgba(6,182,212,0.3)]" id="featured-add-btn" style="display:none;" aria-label="Add to Library">
             <i data-lucide="plus" class="w-5 h-5"></i> Add to Library
@@ -374,7 +377,7 @@ INDEX_MAIN = '''
       <section aria-labelledby="curated-heading">
         <div class="flex items-center gap-3 mb-8">
           <i data-lucide="sparkles" class="w-8 h-8 text-accent-400"></i>
-          <h3 id="curated-heading" class="text-3xl font-display font-bold text-white">Curated Selection</h3>
+          <h2 id="curated-heading" class="text-3xl font-display font-bold text-white">Curated Selection</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="discovery-grid">
           <!-- Dynamically injected by app.js -->
@@ -545,7 +548,7 @@ ADMIN_MAIN = '''
           <h2 class="text-2xl font-display font-bold text-white">Library Overview</h2>
           <p class="text-zinc-400 text-sm mt-1">Manage global database entries.</p>
         </div>
-        <button class="bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold py-3 px-6 rounded-xl flex items-center gap-2 transition-transform active:scale-95 shadow-[0_0_15px_rgba(168,85,247,0.3)]" data-bs-toggle="modal" data-bs-target="#gameFormModal" onclick="openAddModal()">
+        <button type="button" class="bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold py-3 px-6 rounded-xl flex items-center gap-2 transition-transform active:scale-95 shadow-[0_0_15px_rgba(168,85,247,0.3)]" onclick="openAddModal()">
           <i data-lucide="plus" class="w-5 h-5"></i> New Entry
         </button>
       </section>
@@ -558,13 +561,13 @@ write_page('admin.html', 'Nexus — Admin Dashboard', admin_navbar('admin.html')
 def legacy_admin_wrap(title, content):
     return f'<main class="py-12 flex-grow" id="main"><div class="container-xl"><h1 class="text-4xl font-display font-bold text-accent-400 mb-8">{title}</h1><div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6">{content}</div></div></main>'
 
-ADMIN_GAMES = legacy_admin_wrap('Manage Registry', '''<div class="flex justify-between items-center mb-4"><span class="text-sm text-zinc-400">Add, edit, or delete global library entries.</span><button class="bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold py-2.5 px-5 rounded-xl flex items-center gap-2 transition-transform active:scale-95" data-bs-toggle="modal" data-bs-target="#gameFormModal" onclick="openAddModal()"><i data-lucide="plus" class="w-4 h-4"></i> New Entry</button></div><div class="table-responsive"><table class="table table-dark table-hover align-middle"><thead><tr><th scope="col">Cover</th><th scope="col">Title</th><th scope="col">Platform</th><th scope="col">Genre</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="admin-games-tbody"></tbody></table></div>''') + ADMIN_MODALS
+ADMIN_GAMES = legacy_admin_wrap('Manage Registry', '''<div class="flex justify-between items-center mb-4"><span class="text-sm text-zinc-400">Add, edit, or delete global library entries.</span><button type="button" class="bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold py-2.5 px-5 rounded-xl flex items-center gap-2 transition-transform active:scale-95" onclick="openAddModal()"><i data-lucide="plus" class="w-4 h-4"></i> New Entry</button></div><div class="table-responsive"><table class="table table-dark table-hover align-middle"><thead><tr><th scope="col">Cover</th><th scope="col">Title</th><th scope="col">Platform</th><th scope="col">Genre</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="admin-games-tbody"></tbody></table></div>''') + ADMIN_MODALS
 write_page('admin_games.html', 'Nexus — Manage Games', admin_navbar('admin_games.html'), ADMIN_GAMES, 'admin.js')
 
 ADMIN_USERS = legacy_admin_wrap('Operative Roster', '''<div class="table-responsive"><table class="table table-dark table-hover align-middle"><thead><tr><th scope="col">#</th><th scope="col">Operative</th><th scope="col">Clearance</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="admin-users-tbody"></tbody></table></div>''')
 write_page('admin_users.html', 'Nexus — User Moderation', admin_navbar('admin_users.html'), ADMIN_USERS, 'admin.js')
 
-ADMIN_ANALYTICS = legacy_admin_wrap('Telemetry & Analytics', '''<div class="row g-4 mb-4"><div class="col-md-4"><div class="card bg-dark text-white p-3 border-secondary"><div>Played</div><div id="analytics-played" class="fs-2 text-success">--</div></div></div><div class="col-md-4"><div class="card bg-dark text-white p-3 border-secondary"><div>Backlog</div><div id="analytics-backlog" class="fs-2 text-warning">--</div></div></div><div class="col-md-4"><div class="card bg-dark text-white p-3 border-secondary"><div>Upcoming</div><div id="analytics-upcoming" class="fs-2 text-primary">--</div></div></div></div><div class="row g-4"><div class="col-md-6"><h3 class="text-info fs-5 mb-3">Genre Distribution</h3><div id="analytics-genres"></div></div><div class="col-md-6"><h3 class="text-info fs-5 mb-3">Platform Breakdown</h3><div id="analytics-platforms"></div></div></div>''')
+ADMIN_ANALYTICS = legacy_admin_wrap('Telemetry & Analytics', '''<div class="row g-4 mb-4"><div class="col-md-4"><div class="card bg-dark text-white p-3 border-secondary"><div>Played</div><div id="analytics-played" class="fs-2 text-success">--</div></div></div><div class="col-md-4"><div class="card bg-dark text-white p-3 border-secondary"><div>Backlog</div><div id="analytics-backlog" class="fs-2 text-warning">--</div></div></div><div class="col-md-4"><div class="card bg-dark text-white p-3 border-secondary"><div>Upcoming</div><div id="analytics-upcoming" class="fs-2 text-primary">--</div></div></div></div><div class="row g-4"><div class="col-md-6"><h2 class="text-info fs-5 mb-3">Genre Distribution</h2><div id="analytics-genres"></div></div><div class="col-md-6"><h2 class="text-info fs-5 mb-3">Platform Breakdown</h2><div id="analytics-platforms"></div></div></div>''')
 write_page('admin_analytics.html', 'Nexus — Analytics', admin_navbar('admin_analytics.html'), ADMIN_ANALYTICS, 'admin.js')
 
 ADMIN_SETTINGS = legacy_admin_wrap('System Parameters', '''<form id="settings-form" novalidate class="space-y-4 max-w-xl"><div class="mb-4"><label for="settings-sys-name" class="block text-sm font-medium text-zinc-400 mb-1">System Name</label><input type="text" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50" id="settings-sys-name" value="Nexus" required minlength="2"><div class="invalid-feedback mt-1 text-sm text-red-400 hidden">System name must be at least 2 characters.</div></div><div class="mb-5"><label for="settings-admin-email" class="block text-sm font-medium text-zinc-400 mb-1">Admin Email</label><input type="email" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500/50" id="settings-admin-email" value="admin@nexus.local" required><div class="invalid-feedback mt-1 text-sm text-red-400 hidden">Please enter a valid admin email address.</div></div><button type="submit" class="bg-accent-500 hover:bg-accent-400 text-white font-bold py-3 px-6 rounded-xl flex items-center justify-center gap-2 transition-colors w-full"><i data-lucide="save" class="w-5 h-5"></i>Save Configuration</button></form><div id="settings-success" class="mt-4 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 flex items-center gap-2 d-none"><i data-lucide="check-circle" class="w-5 h-5"></i>Configuration saved.</div>''')
@@ -580,6 +583,7 @@ write_page('admin_logs.html', 'Nexus — System Logs', admin_navbar('admin_logs.
 LOGIN_PAGE = '''
   <main class="py-12 flex-grow flex items-center" id="main" role="main">
     <div class="container-xl max-w-4xl">
+      <h1 class="sr-only">Nexus Authentication</h1>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         
         <!-- Login -->
@@ -588,7 +592,7 @@ LOGIN_PAGE = '''
             <div class="w-10 h-10 rounded-lg bg-brand-500/20 flex items-center justify-center border border-brand-500/30">
               <i data-lucide="log-in" class="w-5 h-5 text-brand-400"></i>
             </div>
-            <h1 class="text-2xl font-display font-bold text-white">Access Terminal</h1>
+            <h2 class="text-2xl font-display font-bold text-white">Access Terminal</h2>
           </div>
           
           <form id="login-form" novalidate class="space-y-5">
@@ -614,7 +618,7 @@ LOGIN_PAGE = '''
             <div class="w-10 h-10 rounded-lg bg-accent-500/20 flex items-center justify-center border border-accent-500/30">
               <i data-lucide="user-plus" class="w-5 h-5 text-accent-400"></i>
             </div>
-            <h1 class="text-2xl font-display font-bold text-white">New Operative</h1>
+            <h2 class="text-2xl font-display font-bold text-white">New Operative</h2>
           </div>
           
           <form id="signup-form" novalidate class="space-y-5">
@@ -642,7 +646,7 @@ write_page('login.html', 'Nexus — Authentication', client_navbar('login.html')
 
 WELCOME_PAGE = '''
 <body class="bg-zinc-950 text-zinc-300 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-500/30">
-  <main id="main" role="main" class="flex flex-col min-h-screen">
+  <main id="main" role="main" class="flex flex-col flex-grow">
     <div class="flex-grow flex items-center justify-center relative overflow-hidden">
       <!-- Background Graphic -->
       <div class="absolute inset-0 z-0 bg-zinc-950">
