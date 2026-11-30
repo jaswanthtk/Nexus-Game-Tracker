@@ -2,7 +2,6 @@
 <!--
   games.xml — Game Tracker Logbook
   Unit 4 (XML): Structured seed data loaded via XMLHttpRequest (AJAX) on first visit.
-  High-resolution official banner URLs (Steam CDN & Wikipedia Unscaled PNGs).
 -->
 <games>
 
@@ -33,6 +32,45 @@
   </game>
 
   <game>
+    <id>xml_seed_007</id>
+    <title>The Witcher 3: Wild Hunt</title>
+    <platform>PlayStation 5</platform>
+    <genre>RPG</genre>
+    <status>played</status>
+    <rating>5</rating>
+    <year>2015</year>
+    <hours>145</hours>
+    <cover>https://media.rawg.io/media/games/618/618c2031a07046f861f637f8c465e63e.jpg</cover>
+    <notes>Finished both expansions. Hearts of Stone and Blood and Wine are unforgettable.</notes>
+  </game>
+
+  <game>
+    <id>xml_seed_008</id>
+    <title>Portal 2</title>
+    <platform>PC</platform>
+    <genre>Puzzle</genre>
+    <status>played</status>
+    <rating>5</rating>
+    <year>2011</year>
+    <hours>18</hours>
+    <cover>https://media.rawg.io/media/games/2ba/2bac0e87cf45e5b508f227d85e0f9252.jpg</cover>
+    <notes>Smartest co-op puzzle design ever made with hilarious writing.</notes>
+  </game>
+
+  <game>
+    <id>xml_seed_009</id>
+    <title>God of War</title>
+    <platform>PlayStation 5</platform>
+    <genre>Action</genre>
+    <status>played</status>
+    <rating>5</rating>
+    <year>2018</year>
+    <hours>44</hours>
+    <cover>https://media.rawg.io/media/games/4be/4be6a6ad0364751a96229c56bf69be59.jpg</cover>
+    <notes>Incredible combat weight and single-shot camera storytelling.</notes>
+  </game>
+
+  <game>
     <id>xml_seed_003</id>
     <title>Cyberpunk 2077</title>
     <platform>PlayStation 5</platform>
@@ -40,22 +78,61 @@
     <status>backlog</status>
     <rating>4</rating>
     <year>2020</year>
-    <hours></hours>
+    <hours>14</hours>
     <cover>https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg</cover>
-    <notes>Picked it up after the 2.0 patch. Need to finally start it.</notes>
+    <notes>Picked it up after the 2.0 patch. Currently exploring Phantom Liberty.</notes>
   </game>
 
   <game>
     <id>xml_seed_004</id>
     <title>Hades II</title>
     <platform>PC</platform>
-    <genre>Action</genre>
+    <genre>Indie</genre>
     <status>backlog</status>
-    <rating></rating>
+    <rating>5</rating>
     <year>2024</year>
-    <hours></hours>
+    <hours>9</hours>
     <cover>https://cdn.cloudflare.steamstatic.com/steam/apps/1145350/header.jpg</cover>
-    <notes>In early access. Waiting for the full v1.0 release to dive in.</notes>
+    <notes>Smooth roguelike combat. Grinding underworld runs between classes.</notes>
+  </game>
+
+  <game>
+    <id>xml_seed_010</id>
+    <title>Red Dead Redemption 2</title>
+    <platform>Xbox Series X</platform>
+    <genre>Adventure</genre>
+    <status>backlog</status>
+    <rating>5</rating>
+    <year>2018</year>
+    <hours>28</hours>
+    <cover>https://media.rawg.io/media/games/511/5118aff5091cb3efec399c808f8c598f.jpg</cover>
+    <notes>Paused in Chapter 4. Ready to finish Arthur Morgan's story this weekend.</notes>
+  </game>
+
+  <game>
+    <id>xml_seed_011</id>
+    <title>DOOM</title>
+    <platform>Nintendo Switch</platform>
+    <genre>Shooter</genre>
+    <status>backlog</status>
+    <rating>4</rating>
+    <year>2016</year>
+    <hours>7</hours>
+    <cover>https://media.rawg.io/media/games/c4b/c4b0cab189e73432de3a250d8cf1c84e.jpg</cover>
+    <notes>Fast-paced arena shooter with an unmatched soundtrack.</notes>
+  </game>
+
+  <game>
+    <id>xml_seed_012</id>
+    <title>Horizon Zero Dawn</title>
+    <platform>PC</platform>
+    <genre>Adventure</genre>
+    <status>backlog</status>
+    <rating>4</rating>
+    <year>2017</year>
+    <hours>12</hours>
+    <cover>https://media.rawg.io/media/games/b7d/b7d3f1715fa8381a4e780173a197a615.jpg</cover>
+    <notes>Hunting mechanical beasts with bow combos is super satisfying.</notes>
   </game>
 
   <game>
@@ -65,7 +142,7 @@
     <genre>Action</genre>
     <status>upcoming</status>
     <rating></rating>
-    <year>2025</year>
+    <year>2026</year>
     <hours></hours>
     <cover>https://upload.wikimedia.org/wikipedia/en/4/46/Grand_Theft_Auto_VI.png</cover>
     <notes>Most anticipated game of the decade. Day-one purchase confirmed.</notes>
@@ -78,7 +155,7 @@
     <genre>RPG</genre>
     <status>upcoming</status>
     <rating></rating>
-    <year>2025</year>
+    <year>2026</year>
     <hours></hours>
     <cover>https://upload.wikimedia.org/wikipedia/en/b/b8/Fable_key_art.png</cover>
     <notes>A full reboot of the beloved Lionhead franchise. Very excited.</notes>

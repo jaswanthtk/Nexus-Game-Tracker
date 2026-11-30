@@ -707,8 +707,10 @@ html[data-theme="light"] .\!text-accent-400 {
 html[data-theme="light"] .text-accent-500 {
   color: #7287fd !important;
 }
-html[data-theme="light"] .bg-accent-500 {
+html[data-theme="light"] .bg-accent-500,
+html[data-theme="light"] .bg-accent-500.text-zinc-950 {
   background-color: #8839ef !important;
+  color: #ffffff !important;
 }
 
 /* Selection */

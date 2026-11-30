@@ -102,9 +102,84 @@ const logAuditEvent = (event, severity = 'Info') => {
 // XML / Fallback Seed Logic (Unit 4)
 // ==========================================
 const getFallbackGames = () => [
-  { id: generateId(), title: 'Elden Ring', platform: 'PC', genre: 'RPG', status: 'played', rating: 5, year: '2022', hours: '120', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg', notes: 'Masterpiece.', addedAt: new Date().toISOString() },
-  { id: generateId(), title: 'Cyberpunk 2077', platform: 'PS5', genre: 'RPG', status: 'backlog', rating: 4, year: '2020', hours: null, cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg', notes: 'Need to play Phantom Liberty.', addedAt: new Date().toISOString() }
+  { id: 'xml_seed_001', title: 'Elden Ring', platform: 'PC', genre: 'RPG', status: 'played', rating: 5, year: '2022', hours: '120', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg', notes: 'Absolute masterpiece. 120+ hours and still going strong.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_002', title: 'Hollow Knight', platform: 'PC', genre: 'Action', status: 'played', rating: 5, year: '2017', hours: '52', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/367520/header.jpg', notes: 'Tight controls and incredible world-building.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_007', title: 'The Witcher 3: Wild Hunt', platform: 'PlayStation 5', genre: 'RPG', status: 'played', rating: 5, year: '2015', hours: '145', cover: 'https://media.rawg.io/media/games/618/618c2031a07046f861f637f8c465e63e.jpg', notes: 'Finished both expansions.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_008', title: 'Portal 2', platform: 'PC', genre: 'Puzzle', status: 'played', rating: 5, year: '2011', hours: '18', cover: 'https://media.rawg.io/media/games/2ba/2bac0e87cf45e5b508f227d85e0f9252.jpg', notes: 'Smartest co-op puzzle design.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_009', title: 'God of War', platform: 'PlayStation 5', genre: 'Action', status: 'played', rating: 5, year: '2018', hours: '44', cover: 'https://media.rawg.io/media/games/4be/4be6a6ad0364751a96229c56bf69be59.jpg', notes: 'Incredible combat and story.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_003', title: 'Cyberpunk 2077', platform: 'PlayStation 5', genre: 'RPG', status: 'backlog', rating: 4, year: '2020', hours: '14', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg', notes: 'Currently exploring Phantom Liberty.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_004', title: 'Hades II', platform: 'PC', genre: 'Indie', status: 'backlog', rating: 5, year: '2024', hours: '9', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1145350/header.jpg', notes: 'Smooth roguelike combat.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_010', title: 'Red Dead Redemption 2', platform: 'Xbox Series X', genre: 'Adventure', status: 'backlog', rating: 5, year: '2018', hours: '28', cover: 'https://media.rawg.io/media/games/511/5118aff5091cb3efec399c808f8c598f.jpg', notes: 'Paused in Chapter 4.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_011', title: 'DOOM', platform: 'Nintendo Switch', genre: 'Shooter', status: 'backlog', rating: 4, year: '2016', hours: '7', cover: 'https://media.rawg.io/media/games/c4b/c4b0cab189e73432de3a250d8cf1c84e.jpg', notes: 'Fast-paced arena shooter.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_012', title: 'Horizon Zero Dawn', platform: 'PC', genre: 'Adventure', status: 'backlog', rating: 4, year: '2017', hours: '12', cover: 'https://media.rawg.io/media/games/b7d/b7d3f1715fa8381a4e780173a197a615.jpg', notes: 'Hunting mechanical beasts.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_005', title: 'GTA VI', platform: 'PlayStation 5', genre: 'Action', status: 'upcoming', rating: null, year: '2026', hours: null, cover: 'https://upload.wikimedia.org/wikipedia/en/4/46/Grand_Theft_Auto_VI.png', notes: 'Day-one purchase confirmed.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_006', title: 'Fable (2025)', platform: 'Xbox Series X', genre: 'RPG', status: 'upcoming', rating: null, year: '2026', hours: null, cover: 'https://upload.wikimedia.org/wikipedia/en/b/b8/Fable_key_art.png', notes: 'Lionhead reboot.', addedAt: new Date().toISOString() }
 ];
+
+const ensureDemoData = () => {
+  if (localStorage.getItem('nexus_demo_v2')) return;
+
+  getFallbackGames().forEach(sg => {
+    const existing = games.find(g => g.title.toLowerCase() === sg.title.toLowerCase());
+    if (!existing) {
+      games.push(sg);
+    } else {
+      if (!existing.hours && sg.hours) existing.hours = sg.hours;
+      if (!existing.rating && sg.rating) existing.rating = sg.rating;
+    }
+  });
+  saveToStorage();
+
+  const users = JSON.parse(localStorage.getItem('nexus_users') || '[]');
+  const demoUsers = [
+    { username: 'NexBoss', role: 'admin' },
+    { username: 'NyxNight', password: 'Nyx1234', role: 'client' },
+    { username: 'ItzJazzu', password: 'Jazz1234', role: 'client' },
+    { username: 'CyberSpectre', password: 'Spec1234', role: 'client' },
+    { username: 'NeonValkyrie', password: 'Valk1234', role: 'client' },
+    { username: 'PixelKnight', password: 'Pix1234', role: 'client' },
+    { username: 'ShadowFox', password: 'Fox1234', role: 'client' }
+  ];
+  demoUsers.forEach(du => {
+    const found = users.find(u => u.username.toLowerCase() === du.username.toLowerCase());
+    if (!found) {
+      users.push(du);
+    } else {
+      if (!found.role) found.role = du.role;
+      if (!found.password && du.password) found.password = du.password;
+    }
+  });
+  localStorage.setItem('nexus_users', JSON.stringify(users));
+
+  const feedback = JSON.parse(localStorage.getItem('nexus_feedback') || '[]');
+  const demoFeedback = [
+    { name: 'NyxNight', email: 'nyxnight@nexus.local', message: 'Added Witcher 3 and Hades II to my vault. Drag-and-drop works great across lanes.', date: '2026-11-29' },
+    { name: 'ItzJazzu', email: 'jazzu@nexus.local', message: 'Uplink synchronization is optimal. Catppuccin theme looks stunning.', date: '2026-11-27' },
+    { name: 'CyberSpectre', email: 'spectre@nexus.local', message: 'Requesting expansion of telemetry for Elden Ring Shadow of the Erdtree.', date: '2026-11-25' },
+    { name: 'NeonValkyrie', email: 'valkyrie@nexus.local', message: 'Personal Vault drag-and-drop mechanics working flawlessly.', date: '2026-11-22' },
+    { name: 'PixelKnight', email: 'pixel@nexus.local', message: 'RAWG global search found all indie titles cleanly.', date: '2026-11-19' }
+  ];
+  demoFeedback.forEach(df => {
+    if (!feedback.some(f => f.name === df.name && f.message === df.message)) {
+      feedback.push(df);
+    }
+  });
+  localStorage.setItem('nexus_feedback', JSON.stringify(feedback));
+
+  const logs = JSON.parse(localStorage.getItem('nexus_logs') || '[]');
+  if (logs.length < 4) {
+    localStorage.setItem('nexus_logs', JSON.stringify([
+      { timestamp: '2026-11-30 14:22:10', event: 'Operative Login (NyxNight)', severity: 'Success' },
+      { timestamp: '2026-11-30 14:18:45', event: 'New Account Registered (NyxNight)', severity: 'Success' },
+      { timestamp: '2026-11-29 19:05:12', event: 'Support transmission received (NyxNight)', severity: 'Info' },
+      { timestamp: '2026-11-28 16:45:00', event: 'Admin Access Granted (NexBoss)', severity: 'Info' },
+      { timestamp: '2026-11-27 12:20:00', event: 'Failed Auth Attempt (Unknown ID)', severity: 'Warn' },
+      { timestamp: '2026-11-26 10:45:12', event: 'XML Seed Registry Loaded (12 Games)', severity: 'Info' }
+    ]));
+  }
+
+  localStorage.setItem('nexus_demo_v2', '1');
+};
 
 const fetchGamesFromXML = (onSuccess, onError) => {
   const xhr = new XMLHttpRequest();
@@ -166,20 +241,18 @@ const syncCoversWithXML = () => {
 // Admin UI Core Logic
 // ==========================================
 const initAdminUI = () => {
-  const path = window.location.pathname;
-  
-  // Dashboard Metrics
-  if (path.includes('admin.html') && !path.includes('_')) {
-    document.getElementById('dash-total-games')?.replaceChildren(games.length);
+  // Dashboard Metrics (element-based so it works on both .html and Netlify Pretty URLs)
+  const dashTotalGames = document.getElementById('dash-total-games');
+  if (dashTotalGames) {
+    dashTotalGames.replaceChildren(games.length);
     document.getElementById('dash-total-users')?.replaceChildren(JSON.parse(localStorage.getItem('nexus_users') || '[]').length);
     document.getElementById('dash-total-feedback')?.replaceChildren(JSON.parse(localStorage.getItem('nexus_feedback') || '[]').length);
   }
   
   // Games Table
-  if (path.includes('admin_games.html')) {
-    const tbody = document.getElementById('admin-games-tbody');
-    if (tbody) {
-      tbody.innerHTML = games.map(g => `
+  const tbodyGames = document.getElementById('admin-games-tbody');
+  if (tbodyGames) {
+    tbodyGames.innerHTML = games.map(g => `
         <tr class="animate-fade-up">
           <td><img src="${escapeHtml(g.cover || 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg')}" alt="Cover" style="width:40px;height:50px;object-fit:cover;border-radius:4px;" onerror="this.src='https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg'"></td>
           <td class="fw-bold">${escapeHtml(g.title)}</td>
@@ -192,16 +265,14 @@ const initAdminUI = () => {
           </td>
         </tr>
       `).join('');
-      if (window.lucide) lucide.createIcons();
-    }
+    if (window.lucide) lucide.createIcons();
   }
 
   // Users Table
-  if (path.includes('admin_users.html')) {
-    const usersTbody = document.getElementById('admin-users-tbody');
+  const usersTbody = document.getElementById('admin-users-tbody');
+  if (usersTbody) {
     const renderUsers = () => {
       const users = JSON.parse(localStorage.getItem('nexus_users') || '[]');
-      if (!usersTbody) return;
       usersTbody.innerHTML = users.map((u, i) => `
         <tr class="animate-fade-up delay-100">
           <td>${i + 1}</td>
@@ -229,7 +300,8 @@ const initAdminUI = () => {
   }
 
   // Analytics
-  if (path.includes('admin_analytics.html')) {
+  const analyticsPlayed = document.getElementById('analytics-played');
+  if (analyticsPlayed) {
     let played = 0, backlog = 0, upcoming = 0;
     const genres = {}, platforms = {};
 
@@ -241,7 +313,7 @@ const initAdminUI = () => {
       if (g.platform) platforms[g.platform] = (platforms[g.platform] || 0) + 1;
     });
 
-    document.getElementById('analytics-played')?.replaceChildren(played);
+    analyticsPlayed.replaceChildren(played);
     document.getElementById('analytics-backlog')?.replaceChildren(backlog);
     document.getElementById('analytics-upcoming')?.replaceChildren(upcoming);
 
@@ -264,11 +336,11 @@ const initAdminUI = () => {
   }
 
   // Feedback
-  if (path.includes('admin_feedback.html')) {
+  const feedbackTbody = document.getElementById('feedback-tbody');
+  if (feedbackTbody) {
     const feedback = JSON.parse(localStorage.getItem('nexus_feedback') || '[]');
-    const tbody = document.getElementById('feedback-tbody');
-    if (tbody && feedback.length > 0) {
-      tbody.innerHTML = feedback.reverse().map((f, i) => `
+    if (feedback.length > 0) {
+      feedbackTbody.innerHTML = feedback.reverse().map((f, i) => `
         <tr class="animate-fade-up delay-${Math.min((i+1)*100, 500)}">
           <td class="text-cyan">${escapeHtml(f.name)}</td>
           <td>${escapeHtml(f.email)}</td>
@@ -280,10 +352,10 @@ const initAdminUI = () => {
   }
 
   // Audit Logs
-  if (path.includes('admin_logs.html')) {
-    const logsTbody = document.getElementById('audit-logs-tbody');
+  const logsTbody = document.getElementById('audit-logs-tbody');
+  if (logsTbody) {
     const logs = JSON.parse(localStorage.getItem('nexus_logs') || '[]');
-    if (logsTbody && logs.length > 0) {
+    if (logs.length > 0) {
       logsTbody.innerHTML = logs.map(l => {
         const badgeClass = l.severity === 'Warn'
           ? 'bg-warning text-dark'
@@ -302,8 +374,9 @@ const initAdminUI = () => {
   }
 
   // Settings
-  if (path.includes('admin_settings.html')) {
-    const form = document.getElementById('settings-form');
+  const settingsForm = document.getElementById('settings-form');
+  if (settingsForm) {
+    const form = settingsForm;
     const sysNameEl = document.getElementById('settings-sys-name');
     const emailEl = document.getElementById('settings-admin-email');
     const settings = JSON.parse(localStorage.getItem('nexus_settings') || '{"name":"NEXUS"}');
@@ -325,7 +398,7 @@ const initAdminUI = () => {
       el?.addEventListener('input', () => toggleErr(el, false));
     });
 
-    form?.addEventListener('submit', (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
       const sysVal = (sysNameEl?.value || '').trim();
       const mailVal = (emailEl?.value || '').trim();
@@ -479,45 +552,21 @@ window.logoutUser = (e) => {
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
-
-  // Seed default operatives if not present
-  if (!localStorage.getItem('nexus_users')) {
-    localStorage.setItem('nexus_users', JSON.stringify([
-      { username: 'NexBoss', role: 'admin' },
-      { username: 'ItzJazzu', role: 'client' },
-      { username: 'CyberSpectre', role: 'client' },
-      { username: 'NeonValkyrie', role: 'client' }
-    ]));
-  }
-
-  // Seed default feedback transmissions if not present
-  if (!localStorage.getItem('nexus_feedback')) {
-    localStorage.setItem('nexus_feedback', JSON.stringify([
-      { name: 'ItzJazzu', email: 'jazzu@nexus.local', message: 'Uplink synchronization is optimal. Catppuccin theme looks stunning.', date: '2026-08-28' },
-      { name: 'CyberSpectre', email: 'spectre@nexus.local', message: 'Requesting expansion of telemetry for Elden Ring DLC release.', date: '2026-08-27' },
-      { name: 'NeonValkyrie', email: 'valkyrie@nexus.local', message: 'Personal Vault drag-and-drop mechanics working flawlessly.', date: '2026-08-26' }
-    ]));
-  }
-
-  // Seed default audit logs if not present
-  if (!localStorage.getItem('nexus_logs')) {
-    localStorage.setItem('nexus_logs', JSON.stringify([
-      { timestamp: '2026-08-25 16:45:00', event: 'Admin Access Granted (NexBoss)', severity: 'Info' },
-      { timestamp: '2026-08-25 16:42:10', event: 'New Account Registered (ItzJazzu)', severity: 'Success' },
-      { timestamp: '2026-08-25 12:20:00', event: 'Failed Auth Attempt (Unknown ID)', severity: 'Warn' },
-      { timestamp: '2026-08-25 10:45:12', event: 'System Initialized', severity: 'Info' }
-    ]));
-  }
-
   games = loadFromStorage();
+
+  const onReady = (toastMsg = '') => {
+    ensureDemoData();
+    initAdminUI();
+    if (toastMsg) showToast(toastMsg);
+  };
 
   if (games.length === 0) {
     fetchGamesFromXML(
-      (parsed) => { games = parsed; saveToStorage(); initAdminUI(); showToast('Loaded XML seed data.'); },
-      () => { games = getFallbackGames(); saveToStorage(); initAdminUI(); }
+      (parsed) => { games = parsed; onReady('Loaded XML seed data.'); },
+      () => { games = getFallbackGames(); onReady(); }
     );
   } else {
     syncCoversWithXML();
-    initAdminUI();
+    onReady();
   }
 });

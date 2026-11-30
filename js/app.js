@@ -470,6 +470,13 @@ const initPageLogic = () => {
     const msgField = document.getElementById('contact-message');
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+    try {
+      const session = JSON.parse(localStorage.getItem('nexus_session') || '{}');
+      if (session.username && nameField && !nameField.value) {
+        nameField.value = session.username;
+      }
+    } catch (e) {}
+
     [nameField, emailField, msgField].forEach(el => {
       el?.addEventListener('input', () => showFieldError(el, false));
     });
@@ -600,7 +607,7 @@ const initAuth = () => {
       const users = JSON.parse(localStorage.getItem('nexus_users') || '[]');
       if (users.some(x => x.username === u)) return showToast('Username exists!', true);
 
-      users.push({ username: u, password: p });
+      users.push({ username: u, password: p, role: 'client' });
       localStorage.setItem('nexus_users', JSON.stringify(users));
       logAuditEvent(`New Account Registered (${u})`, 'Success');
       showToast('Registration successful! You can now log in.');
@@ -611,16 +618,92 @@ const initAuth = () => {
 };
 
 // ==========================================
-// XML / Fallback Seed Logic for Client
+// XML / Fallback & Demo Seed Logic
 // ==========================================
 const getFallbackSeedGames = () => [
   { id: 'xml_seed_001', title: 'Elden Ring', platform: 'PC', genre: 'RPG', status: 'played', rating: 5, year: '2022', hours: '120', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg', notes: 'Absolute masterpiece. 120+ hours and still going strong.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_002', title: 'Hollow Knight', platform: 'PC', genre: 'Action', status: 'played', rating: 5, year: '2017', hours: '52', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/367520/header.jpg', notes: 'Tight controls and incredible world-building.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_003', title: 'Cyberpunk 2077', platform: 'PlayStation 5', genre: 'RPG', status: 'backlog', rating: 4, year: '2020', hours: null, cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg', notes: 'Picked it up after the 2.0 patch.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_004', title: 'Hades II', platform: 'PC', genre: 'Action', status: 'backlog', rating: 5, year: '2024', hours: null, cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1145350/header.jpg', notes: 'In early access. Waiting for full release.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_005', title: 'GTA VI', platform: 'PlayStation 5', genre: 'Action', status: 'upcoming', rating: null, year: '2025', hours: null, cover: 'https://upload.wikimedia.org/wikipedia/en/4/46/Grand_Theft_Auto_VI.png', notes: 'Most anticipated game of the decade.', addedAt: new Date().toISOString() },
-  { id: 'xml_seed_006', title: 'Fable (2025)', platform: 'Xbox Series X', genre: 'RPG', status: 'upcoming', rating: null, year: '2025', hours: null, cover: 'https://upload.wikimedia.org/wikipedia/en/b/b8/Fable_key_art.png', notes: 'A full reboot of the Lionhead franchise.', addedAt: new Date().toISOString() }
+  { id: 'xml_seed_002', title: 'Hollow Knight', platform: 'PC', genre: 'Action', status: 'played', rating: 5, year: '2017', hours: '52', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/367520/header.jpg', notes: 'Tight controls and incredible world-building. A masterclass in atmosphere.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_007', title: 'The Witcher 3: Wild Hunt', platform: 'PlayStation 5', genre: 'RPG', status: 'played', rating: 5, year: '2015', hours: '145', cover: 'https://media.rawg.io/media/games/618/618c2031a07046f861f637f8c465e63e.jpg', notes: 'Finished both expansions. Hearts of Stone and Blood and Wine are unforgettable.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_008', title: 'Portal 2', platform: 'PC', genre: 'Puzzle', status: 'played', rating: 5, year: '2011', hours: '18', cover: 'https://media.rawg.io/media/games/2ba/2bac0e87cf45e5b508f227d85e0f9252.jpg', notes: 'Smartest co-op puzzle design ever made with hilarious writing.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_009', title: 'God of War', platform: 'PlayStation 5', genre: 'Action', status: 'played', rating: 5, year: '2018', hours: '44', cover: 'https://media.rawg.io/media/games/4be/4be6a6ad0364751a96229c56bf69be59.jpg', notes: 'Incredible combat weight and single-shot camera storytelling.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_003', title: 'Cyberpunk 2077', platform: 'PlayStation 5', genre: 'RPG', status: 'backlog', rating: 4, year: '2020', hours: '14', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg', notes: 'Picked it up after the 2.0 patch. Currently exploring Phantom Liberty.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_004', title: 'Hades II', platform: 'PC', genre: 'Indie', status: 'backlog', rating: 5, year: '2024', hours: '9', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1145350/header.jpg', notes: 'Smooth roguelike combat. Grinding underworld runs between classes.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_010', title: 'Red Dead Redemption 2', platform: 'Xbox Series X', genre: 'Adventure', status: 'backlog', rating: 5, year: '2018', hours: '28', cover: 'https://media.rawg.io/media/games/511/5118aff5091cb3efec399c808f8c598f.jpg', notes: 'Paused in Chapter 4. Ready to finish Arthur Morgan story this weekend.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_011', title: 'DOOM', platform: 'Nintendo Switch', genre: 'Shooter', status: 'backlog', rating: 4, year: '2016', hours: '7', cover: 'https://media.rawg.io/media/games/c4b/c4b0cab189e73432de3a250d8cf1c84e.jpg', notes: 'Fast-paced arena shooter with an unmatched soundtrack.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_012', title: 'Horizon Zero Dawn', platform: 'PC', genre: 'Adventure', status: 'backlog', rating: 4, year: '2017', hours: '12', cover: 'https://media.rawg.io/media/games/b7d/b7d3f1715fa8381a4e780173a197a615.jpg', notes: 'Hunting mechanical beasts with bow combos is super satisfying.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_005', title: 'GTA VI', platform: 'PlayStation 5', genre: 'Action', status: 'upcoming', rating: null, year: '2026', hours: null, cover: 'https://upload.wikimedia.org/wikipedia/en/4/46/Grand_Theft_Auto_VI.png', notes: 'Most anticipated game of the decade. Day-one purchase confirmed.', addedAt: new Date().toISOString() },
+  { id: 'xml_seed_006', title: 'Fable (2025)', platform: 'Xbox Series X', genre: 'RPG', status: 'upcoming', rating: null, year: '2026', hours: null, cover: 'https://upload.wikimedia.org/wikipedia/en/b/b8/Fable_key_art.png', notes: 'A full reboot of the beloved Lionhead franchise. Very excited.', addedAt: new Date().toISOString() }
 ];
+
+const ensureDemoData = () => {
+  if (localStorage.getItem('nexus_demo_v2')) return;
+
+  // Enrich games library without wiping user additions
+  const seedGames = getFallbackSeedGames();
+  seedGames.forEach(sg => {
+    const existing = games.find(g => g.title.toLowerCase() === sg.title.toLowerCase());
+    if (!existing) {
+      games.push(sg);
+    } else {
+      if (!existing.hours && sg.hours) existing.hours = sg.hours;
+      if (!existing.rating && sg.rating) existing.rating = sg.rating;
+    }
+  });
+  saveToStorage();
+
+  // Merge demo users while preserving any user-created password (e.g., NyxNight)
+  const users = JSON.parse(localStorage.getItem('nexus_users') || '[]');
+  const demoUsers = [
+    { username: 'NexBoss', role: 'admin' },
+    { username: 'NyxNight', password: 'Nyx1234', role: 'client' },
+    { username: 'ItzJazzu', password: 'Jazz1234', role: 'client' },
+    { username: 'CyberSpectre', password: 'Spec1234', role: 'client' },
+    { username: 'NeonValkyrie', password: 'Valk1234', role: 'client' },
+    { username: 'PixelKnight', password: 'Pix1234', role: 'client' },
+    { username: 'ShadowFox', password: 'Fox1234', role: 'client' }
+  ];
+  demoUsers.forEach(du => {
+    const found = users.find(u => u.username.toLowerCase() === du.username.toLowerCase());
+    if (!found) {
+      users.push(du);
+    } else {
+      if (!found.role) found.role = du.role;
+      if (!found.password && du.password) found.password = du.password;
+    }
+  });
+  localStorage.setItem('nexus_users', JSON.stringify(users));
+
+  // Seed realistic support feedback
+  const feedback = JSON.parse(localStorage.getItem('nexus_feedback') || '[]');
+  const demoFeedback = [
+    { name: 'NyxNight', email: 'nyxnight@nexus.local', message: 'Added Witcher 3 and Hades II to my vault. Drag-and-drop works great across lanes.', date: '2026-11-29' },
+    { name: 'ItzJazzu', email: 'jazzu@nexus.local', message: 'Uplink synchronization is optimal. Catppuccin theme looks stunning.', date: '2026-11-27' },
+    { name: 'CyberSpectre', email: 'spectre@nexus.local', message: 'Requesting expansion of telemetry for Elden Ring Shadow of the Erdtree.', date: '2026-11-25' },
+    { name: 'NeonValkyrie', email: 'valkyrie@nexus.local', message: 'Personal Vault drag-and-drop mechanics working flawlessly.', date: '2026-11-22' },
+    { name: 'PixelKnight', email: 'pixel@nexus.local', message: 'RAWG global search found all indie titles cleanly.', date: '2026-11-19' }
+  ];
+  demoFeedback.forEach(df => {
+    if (!feedback.some(f => f.name === df.name && f.message === df.message)) {
+      feedback.push(df);
+    }
+  });
+  localStorage.setItem('nexus_feedback', JSON.stringify(feedback));
+
+  // Seed realistic audit logs
+  const logs = JSON.parse(localStorage.getItem('nexus_logs') || '[]');
+  if (logs.length < 4) {
+    localStorage.setItem('nexus_logs', JSON.stringify([
+      { timestamp: '2026-11-30 14:22:10', event: 'Operative Login (NyxNight)', severity: 'Success' },
+      { timestamp: '2026-11-30 14:18:45', event: 'New Account Registered (NyxNight)', severity: 'Success' },
+      { timestamp: '2026-11-29 19:05:12', event: 'Support transmission received (NyxNight)', severity: 'Info' },
+      { timestamp: '2026-11-28 16:45:00', event: 'Admin Access Granted (NexBoss)', severity: 'Info' },
+      { timestamp: '2026-11-27 12:20:00', event: 'Failed Auth Attempt (Unknown ID)', severity: 'Warn' },
+      { timestamp: '2026-11-26 10:45:12', event: 'XML Seed Registry Loaded (12 Games)', severity: 'Info' }
+    ]));
+  }
+
+  localStorage.setItem('nexus_demo_v2', '1');
+};
 
 const fetchGamesFromXML = (onSuccess, onError) => {
   const xhr = new XMLHttpRequest();
@@ -670,28 +753,27 @@ const fetchGamesFromXML = (onSuccess, onError) => {
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   games = loadFromStorage();
+
+  const onReady = () => {
+    ensureDemoData();
+    initPageLogic();
+    renderKanban();
+    setupDragDrop();
+  };
   
   if (games.length === 0) {
     fetchGamesFromXML(
       (parsed) => {
         games = parsed;
-        saveToStorage();
-        initPageLogic();
-        renderKanban();
-        setupDragDrop();
+        onReady();
       },
       () => {
         games = getFallbackSeedGames();
-        saveToStorage();
-        initPageLogic();
-        renderKanban();
-        setupDragDrop();
+        onReady();
       }
     );
   } else {
-    initPageLogic();
-    renderKanban();
-    setupDragDrop();
+    onReady();
   }
   
   initAuth();

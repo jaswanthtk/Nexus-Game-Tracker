@@ -20,7 +20,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
 </head>
 <body class="bg-zinc-950 text-zinc-300 min-h-screen flex flex-col font-sans antialiased selection:bg-accent-500/30">
   <nav class="navbar navbar-expand-lg sticky top-0 z-50 bg-zinc-950/80  border-b border-zinc-800 shadow-lg py-3">
@@ -54,7 +54,7 @@
       </div>
     </div>
   </nav>
-<main class="py-12 flex-grow" id="main"><div class="container-xl"><h1 class="text-4xl font-display font-bold text-accent-400 mb-8">Manage Registry</h1><div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6"><div class="table-responsive"><table class="table table-dark table-hover align-middle"><thead><tr><th scope="col">Cover</th><th scope="col">Title</th><th scope="col">Platform</th><th scope="col">Genre</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="admin-games-tbody"></tbody></table></div></div></div></main>
+<main class="py-12 flex-grow" id="main"><div class="container-xl"><h1 class="text-4xl font-display font-bold text-accent-400 mb-8">Manage Registry</h1><div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6"><div class="flex justify-between items-center mb-4"><span class="text-sm text-zinc-400">Add, edit, or delete global library entries.</span><button class="bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold py-2.5 px-5 rounded-xl flex items-center gap-2 transition-transform active:scale-95" data-bs-toggle="modal" data-bs-target="#gameFormModal" onclick="openAddModal()"><i data-lucide="plus" class="w-4 h-4"></i> New Entry</button></div><div class="table-responsive"><table class="table table-dark table-hover align-middle"><thead><tr><th scope="col">Cover</th><th scope="col">Title</th><th scope="col">Platform</th><th scope="col">Genre</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="admin-games-tbody"></tbody></table></div></div></div></main>
   <!-- Add / Edit Game Modal -->
   <div class="modal fade" id="gameFormModal" tabindex="-1" aria-labelledby="gameFormModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -206,6 +206,6 @@
       lucide.createIcons();
     });
   </script>
-  <script src="js/admin.js?v=8"></script>
+  <script src="js/admin.js?v=9"></script>
 </body>
 </html>

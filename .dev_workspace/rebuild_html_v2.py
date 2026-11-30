@@ -24,7 +24,7 @@ HEAD_BLOCK = '''<!DOCTYPE html>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
 </head>
 '''
 
@@ -138,7 +138,7 @@ FOOTER = '''
 '''
 
 def write_page(filename, title, navbar_html, main_content, script):
-    html = HEAD_BLOCK.replace('{title}', title) + navbar_html + main_content + FOOTER + f'  <script src="js/{script}?v=8"></script>\n</body>\n</html>\n'
+    html = HEAD_BLOCK.replace('{title}', title) + navbar_html + main_content + FOOTER + f'  <script src="js/{script}?v=9"></script>\n</body>\n</html>\n'
     filepath = os.path.join(os.path.dirname(__file__), '..', filename)
     with open(filepath, 'w', encoding='utf-8') as f:
         f.write(html)
@@ -545,7 +545,7 @@ ADMIN_MAIN = '''
           <h2 class="text-2xl font-display font-bold text-white">Library Overview</h2>
           <p class="text-zinc-400 text-sm mt-1">Manage global database entries.</p>
         </div>
-        <button class="bg-accent-500 hover:bg-accent-400 text-white font-bold py-3 px-6 rounded-xl flex items-center gap-2 transition-transform active:scale-95 shadow-[0_0_15px_rgba(168,85,247,0.3)]" data-bs-toggle="modal" data-bs-target="#gameFormModal" onclick="openAddModal()">
+        <button class="bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold py-3 px-6 rounded-xl flex items-center gap-2 transition-transform active:scale-95 shadow-[0_0_15px_rgba(168,85,247,0.3)]" data-bs-toggle="modal" data-bs-target="#gameFormModal" onclick="openAddModal()">
           <i data-lucide="plus" class="w-5 h-5"></i> New Entry
         </button>
       </section>
@@ -558,7 +558,7 @@ write_page('admin.html', 'Nexus — Admin Dashboard', admin_navbar('admin.html')
 def legacy_admin_wrap(title, content):
     return f'<main class="py-12 flex-grow" id="main"><div class="container-xl"><h1 class="text-4xl font-display font-bold text-accent-400 mb-8">{title}</h1><div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6">{content}</div></div></main>'
 
-ADMIN_GAMES = legacy_admin_wrap('Manage Registry', '''<div class="table-responsive"><table class="table table-dark table-hover align-middle"><thead><tr><th scope="col">Cover</th><th scope="col">Title</th><th scope="col">Platform</th><th scope="col">Genre</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="admin-games-tbody"></tbody></table></div>''') + ADMIN_MODALS
+ADMIN_GAMES = legacy_admin_wrap('Manage Registry', '''<div class="flex justify-between items-center mb-4"><span class="text-sm text-zinc-400">Add, edit, or delete global library entries.</span><button class="bg-accent-500 hover:bg-accent-400 text-zinc-950 font-bold py-2.5 px-5 rounded-xl flex items-center gap-2 transition-transform active:scale-95" data-bs-toggle="modal" data-bs-target="#gameFormModal" onclick="openAddModal()"><i data-lucide="plus" class="w-4 h-4"></i> New Entry</button></div><div class="table-responsive"><table class="table table-dark table-hover align-middle"><thead><tr><th scope="col">Cover</th><th scope="col">Title</th><th scope="col">Platform</th><th scope="col">Genre</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="admin-games-tbody"></tbody></table></div>''') + ADMIN_MODALS
 write_page('admin_games.html', 'Nexus — Manage Games', admin_navbar('admin_games.html'), ADMIN_GAMES, 'admin.js')
 
 ADMIN_USERS = legacy_admin_wrap('Operative Roster', '''<div class="table-responsive"><table class="table table-dark table-hover align-middle"><thead><tr><th scope="col">#</th><th scope="col">Operative</th><th scope="col">Clearance</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="admin-users-tbody"></tbody></table></div>''')
